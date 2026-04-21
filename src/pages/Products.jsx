@@ -5,7 +5,7 @@ import { HiCollection } from "react-icons/hi";
 import ProductCard from "../components/ProductCard";
 import { products } from "../data/projects";
 
-const FILTERS = ["All", "Health Pick", "Best Seller", "Classic", "Signature", "Healthy Snack"];
+const FILTERS = ["All", "Health Pick", "Best Seller", "Classic", "Signature"];
 
 const Products = () => {
   const [activeFilter, setActiveFilter] = useState("All");

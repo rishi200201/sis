@@ -85,7 +85,7 @@ const ProductCard = ({ product, index = 0 }) => {
         </div>
 
         <p className="text-xs font-semibold mb-3" style={{ color: "#D4A373" }}>
-          {product.tagline}{product.weight ? ` · ${product.weight}` : isMultiSize ? ` · 250g / 500g / 1kg` : ""}
+          {product.tagline}{product.weight ? ` · ${product.weight}` : isMultiSize ? ` · ${product.sizes.map(s => s.weight).join(" / ")}` : ""}
         </p>
 
         <p className="text-sm leading-relaxed flex-1 mb-4" style={{ color: "#6B5040" }}>
