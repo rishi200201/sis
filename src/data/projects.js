@@ -111,6 +111,23 @@ export const products = [
       { weight: "400g", price: "₹250", whatsappMsg: "Hi Sivakami! I'd like to order *Karuppu Kavuni Sathu Maavu* (400g) — ₹250. Please confirm availability." },
     ],
   },
+  {
+    id: 6,
+    name: "Butter Milk Masala",
+    tagline: "Cool, Tangy & Refreshing",
+    description:
+      "A perfectly balanced spice blend crafted to elevate your everyday buttermilk. Made with traditional ingredients, this masala adds a refreshing burst of flavour — tangy, mildly spiced, and deeply aromatic. Simply stir into chilled buttermilk for an instant, authentic South Indian drink.",
+    price: "₹35",
+    weight: "50g",
+    emoji: "🥛",
+    gradient: "from-yellow-800 via-yellow-600 to-amber-400",
+    image: "/images/buttermilk-masala.jpeg",
+    bgLight: "#FFFBEA",
+    badge: "Classic",
+    idealFor: "Summer refresh, post-meal digestion, and everyday cooling drink",
+    directions: "Add 1 teaspoon to a glass of chilled buttermilk. Stir well and enjoy. Adjust to taste.",
+    whatsappMsg: "Hi Sivakami! I'd like to order *Butter Milk Masala* (50g) — ₹35. Please confirm availability.",
+  },
 ];
 
 export default products;
