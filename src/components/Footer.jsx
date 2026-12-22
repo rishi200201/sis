@@ -78,6 +78,7 @@ const Footer = () => {
                 { name: "Shop All Products", path: "/products" },
                 { name: "Combo Packs", path: "/combos" },
                 { name: "The Gifting Tales", path: "/gifting" },
+                { name: "Spin & Win Offers", path: "/offers" },
                 { name: "Our Story", path: "/about" },
                 { name: "Customer Reviews", path: "/reviews" },
                 { name: "Contact Us", path: "/contact" },

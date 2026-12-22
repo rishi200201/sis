@@ -16,6 +16,7 @@ const NAV_LINKS = [
 ];
 
 const MARQUEE_ITEMS = [
+  "Spin & Win Up to 15% OFF on Your Order — Play Now",
   "Fresh Small-Batch Delivery Across India",
   "Trusted by 500+ Happy Families",
   "100% Natural Ingredients · Zero Preservatives",
@@ -96,8 +97,9 @@ export const Navbar = () => {
   return (
     <>
       {/* ── Top Saffron Marquee Announcement Bar ── */}
-      <div
-        className="w-full overflow-hidden py-2 text-white text-[13px] sm:text-[14px] border-b"
+      <Link
+        to="/offers"
+        className="block w-full overflow-hidden py-2 text-white text-[13px] sm:text-[14px] border-b hover:opacity-95 transition-opacity"
         style={{ backgroundColor: "#E36613", borderColor: "rgba(255,255,255,0.18)" }}
       >
         <div className="animate-rk-marquee items-center">
@@ -108,7 +110,7 @@ export const Navbar = () => {
             </span>
           ))}
         </div>
-      </div>
+      </Link>
 
       {/* ── Sticky Two-Tier Header (#FAF6F0 with modern frosted blur) ── */}
       <header
