@@ -12,6 +12,8 @@ import {
   HiArrowRight,
   HiTable,
   HiTrash,
+  HiExternalLink,
+  HiArrowLeft,
 } from "react-icons/hi";
 import {
   getSavedLeads,
@@ -25,6 +27,28 @@ import {
 
 const WHATSAPP = "919840929841";
 const OWNER_PIN = "9841";
+const GOOGLE_SHEET_URL =
+  "https://docs.google.com/spreadsheets/d/11wT7pjxaLPCuPiI7Sugg3UwKMxd-HrPREPo0JcrfMRg/edit?usp=sharing";
+
+const APPS_SCRIPT_SNIPPET = `const SPREADSHEET_ID = "11wT7pjxaLPCuPiI7Sugg3UwKMxd-HrPREPo0JcrfMRg";
+
+function doPost(e) {
+  const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheets()[0];
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Date & Time", "Customer Name", "Phone Number", "Delivery Address", "Product Interest", "Discount Won", "Coupon Code"]);
+  }
+  const data = JSON.parse(e.postData.contents || "{}");
+  sheet.appendRow([
+    data.createdAt || new Date().toLocaleString("en-IN"),
+    data.name || "",
+    data.phone || "",
+    data.address || "",
+    data.interest || "",
+    data.prizeLabel || "",
+    data.couponCode || ""
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok" })).setMimeType(ContentService.MimeType.JSON);
+}`;
 
 const INTEREST_OPTIONS = [
   "Multi-Seed Health Podi",
@@ -83,7 +107,7 @@ function generateCouponCode(prefix) {
   return `${prefix}-${suffix}`;
 }
 
-const Offers = () => {
+const Game = () => {
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -105,6 +129,7 @@ const Offers = () => {
   const [leads, setLeads] = useState(() => getSavedLeads());
   const [sheetUrl, setSheetUrl] = useState(() => getSheetWebhookUrl());
   const [sheetSavedMsg, setSheetSavedMsg] = useState(false);
+  const [scriptCopied, setScriptCopied] = useState(false);
 
   const sliceAngle = 360 / WHEEL_SLICES.length;
 
@@ -226,40 +251,87 @@ const Offers = () => {
     setTimeout(() => setSheetSavedMsg(false), 3000);
   };
 
+  const handleCopyScript = () => {
+    navigator.clipboard?.writeText(APPS_SCRIPT_SNIPPET);
+    setScriptCopied(true);
+    setTimeout(() => setScriptCopied(false), 2500);
+  };
+
   const inputBase = "w-full rounded-xl px-4 py-3 text-sm font-semibold transition-all focus:outline-none";
   const inputStyle = { backgroundColor: "#FAF6F0", border: "1px solid #EAE4DC", color: "#111111" };
 
   return (
-    <main className="bg-white">
-      {/* ── Editorial Hero (#FAF6F0) ── */}
-      <section
-        className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 text-center"
-        style={{ backgroundColor: "#FAF6F0", borderBottom: "1px solid #EAE4DC" }}
+    <div className="min-h-screen flex flex-col bg-white">
+      {/* Standalone Branded Header */}
+      <header
+        className="w-full py-3.5 px-4 sm:px-8 border-b"
+        style={{ backgroundColor: "#FAF6F0", borderColor: "#EAE4DC" }}
       >
-        <div className="max-w-3xl mx-auto">
+        <div className="max-w-5xl mx-auto flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <div
+              className="h-10 w-10 rounded-xl overflow-hidden flex-shrink-0 border bg-white"
+              style={{ borderColor: "#EAE4DC" }}
+            >
+              <img
+                src="/images/logo-full.jpeg"
+                alt="Sivakami's Iyarkai Suvai"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div className="leading-tight">
+              <div
+                className="font-bold text-sm sm:text-base leading-none"
+                style={{ color: "#111111", fontFamily: "'Libre Baskerville', Georgia, serif" }}
+              >
+                Sivakami&apos;s
+              </div>
+              <div className="text-[10px] font-extrabold tracking-wider uppercase mt-0.5" style={{ color: "#E36613" }}>
+                Iyarkai Suvai
+              </div>
+            </div>
+          </div>
+
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-white border transition-colors hover:bg-[#111111] hover:text-white"
+            style={{ borderColor: "#EAE4DC", color: "#111111" }}
+          >
+            <HiArrowLeft className="w-3.5 h-3.5" />
+            Visit Store
+          </Link>
+        </div>
+      </header>
+
+      {/* Hero Band */}
+      <section
+        className="py-8 sm:py-12 px-4 sm:px-6 text-center border-b"
+        style={{ backgroundColor: "#FAF6F0", borderColor: "#EAE4DC" }}
+      >
+        <div className="max-w-2xl mx-auto">
           <span
             className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-3"
             style={{ backgroundColor: "#F9F1DF", color: "#E36613", border: "1px solid #EADBC0" }}
           >
             <HiSparkles className="w-3.5 h-3.5" />
-            Customer Rewards
+            Spin &amp; Win Rewards
           </span>
           <h1
-            className="font-bold mb-3 leading-tight"
+            className="font-bold mb-2.5 leading-tight"
             style={{
-              fontSize: "clamp(1.9rem, 4.2vw, 3rem)",
+              fontSize: "clamp(1.75rem, 4vw, 2.75rem)",
               color: "#111111",
               fontFamily: "'Libre Baskerville', Georgia, serif",
             }}
           >
-            Spin &amp; Win Instant Discounts
+            Unlock Your Exclusive Discount
           </h1>
-          <p className="text-sm sm:text-base max-w-xl mx-auto m-0" style={{ color: "#444444" }}>
-            Enter your contact &amp; delivery details to unlock the reward wheel and claim an instant discount on your next order.
+          <p className="text-sm sm:text-base m-0" style={{ color: "#444444" }}>
+            Fill in your details first to unlock the reward wheel and win an instant discount coupon.
           </p>
 
           {/* Progress Steps */}
-          <div className="flex items-center justify-center gap-2 sm:gap-4 mt-7 text-xs font-bold">
+          <div className="flex items-center justify-center gap-2 sm:gap-4 mt-6 text-xs font-bold">
             {[
               { id: "form", num: "1", label: "Your Details" },
               { id: "wheel", num: "2", label: "Spin Wheel" },
@@ -292,11 +364,11 @@ const Offers = () => {
         </div>
       </section>
 
-      {/* ── Main Interactive Area ── */}
-      <section className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-white">
+      {/* Main Content */}
+      <main className="flex-1 py-10 sm:py-14 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">
           <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Left Side: Step 1 Form OR Step 2 Instructions OR Step 3 Reward */}
+            {/* Left Panel */}
             <div className="lg:col-span-6">
               {step === "form" && (
                 <motion.div
@@ -309,10 +381,10 @@ const Offers = () => {
                     className="font-bold text-xl mb-1.5"
                     style={{ color: "#111111", fontFamily: "'Libre Baskerville', Georgia, serif" }}
                   >
-                    Unlock Your Spin
+                    Enter Your Details
                   </h2>
                   <p className="text-xs sm:text-sm mb-6" style={{ color: "#666666" }}>
-                    Fill in your details so we can reserve your discount coupon for your order.
+                    Complete this quick form to unlock your spin.
                   </p>
 
                   <form onSubmit={handleFormSubmit} className="space-y-4" noValidate>
@@ -406,7 +478,7 @@ const Offers = () => {
                   style={{ backgroundColor: "#FAF6F0", border: "1px solid #EAE4DC" }}
                 >
                   <span className="text-xs font-extrabold uppercase tracking-wider" style={{ color: "#E36613" }}>
-                    Details Verified
+                    Details Saved
                   </span>
                   <h2
                     className="font-bold text-2xl mt-1 mb-3"
@@ -457,7 +529,6 @@ const Offers = () => {
                     Congratulations, <strong>{wonRecord.name}</strong>. Use your coupon code below when ordering on WhatsApp.
                   </p>
 
-                  {/* Coupon Box */}
                   <div
                     className="flex items-center justify-between gap-3 p-4 rounded-2xl mb-5"
                     style={{ backgroundColor: "#FAF6F0", border: "1.5px dashed #E36613" }}
@@ -496,7 +567,7 @@ const Offers = () => {
                       className="w-full flex items-center justify-center gap-2 py-3 rounded-[30px] font-bold text-sm bg-white transition-colors hover:bg-[#111111] hover:text-white"
                       style={{ color: "#111111", border: "1px solid #111111" }}
                     >
-                      Browse Products &amp; Combos
+                      Explore Products &amp; Combos
                       <HiArrowRight className="w-4 h-4" />
                     </Link>
                   </div>
@@ -504,10 +575,9 @@ const Offers = () => {
               )}
             </div>
 
-            {/* Right Side: Interactive SVG Discount Wheel */}
+            {/* Right Panel: Discount Wheel */}
             <div className="lg:col-span-6 flex flex-col items-center justify-center">
               <div className="relative w-[290px] h-[290px] sm:w-[360px] sm:h-[360px] flex items-center justify-center">
-                {/* Top Pointer Triangle */}
                 <div
                   className="absolute -top-3 left-1/2 -translate-x-1/2 z-20 w-0 h-0"
                   style={{
@@ -518,7 +588,6 @@ const Offers = () => {
                   }}
                 />
 
-                {/* Rotating Wheel */}
                 <div
                   className="w-full h-full rounded-full p-2 shadow-xl"
                   style={{
@@ -557,7 +626,6 @@ const Offers = () => {
                   </svg>
                 </div>
 
-                {/* Center Spin Button */}
                 <button
                   type="button"
                   disabled={step !== "wheel" || spinning}
@@ -576,15 +644,15 @@ const Offers = () => {
                   ? "Complete step 1 to unlock the wheel."
                   : step === "wheel"
                     ? "Tap SPIN to claim your instant discount."
-                    : "One spin per phone number. Show coupon on WhatsApp."}
+                    : "One spin per phone number. Redeemable on WhatsApp orders."}
               </p>
             </div>
           </div>
 
-          {/* Discreet Owner Excel Export Trigger */}
+          {/* Minimal Standalone Footer Bar */}
           <div className="mt-14 pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-3" style={{ borderColor: "#EBEBEB" }}>
             <p className="text-xs m-0" style={{ color: "#777777" }}>
-              Discounts apply on direct WhatsApp orders from Sivakami&apos;s Iyarkai Suvai.
+              © {new Date().getFullYear()} Sivakami&apos;s Iyarkai Suvai · Customer Rewards
             </p>
             <button
               type="button"
@@ -593,13 +661,13 @@ const Offers = () => {
               style={{ borderColor: "#EAE4DC", color: "#444444" }}
             >
               <HiTable className="w-4 h-4" style={{ color: "#E36613" }} />
-              Owner Leads &amp; Excel Export
+              Owner Google Sheet &amp; Excel
             </button>
           </div>
         </div>
-      </section>
+      </main>
 
-      {/* ── Owner Leads & Excel (.csv) Export Modal ── */}
+      {/* Owner Modal */}
       <AnimatePresence>
         {adminOpen && (
           <motion.div
@@ -621,7 +689,7 @@ const Offers = () => {
                 <div className="flex items-center gap-2">
                   <HiTable className="w-5 h-5" style={{ color: "#E36613" }} />
                   <h3 className="font-bold text-base m-0" style={{ color: "#111111", fontFamily: "'Libre Baskerville', Georgia, serif" }}>
-                    Customer Leads &amp; Excel Sheet Export
+                    Google Sheet Sync &amp; Customer Leads
                   </h3>
                 </div>
                 <button
@@ -666,9 +734,19 @@ const Offers = () => {
                   <div className="space-y-6">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="text-sm font-bold" style={{ color: "#111111" }}>
-                        Total Collected Leads: <span style={{ color: "#E36613" }}>{leads.length}</span>
+                        Collected Leads: <span style={{ color: "#E36613" }}>{leads.length}</span>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
+                        <a
+                          href={GOOGLE_SHEET_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold text-white"
+                          style={{ backgroundColor: "#111111" }}
+                        >
+                          Open Google Sheet
+                          <HiExternalLink className="w-3.5 h-3.5" />
+                        </a>
                         <button
                           type="button"
                           disabled={leads.length === 0}
@@ -696,11 +774,25 @@ const Offers = () => {
                       </div>
                     </div>
 
-                    {/* Google Sheet Webhook Optional Integration */}
-                    <form onSubmit={handleSaveSheetUrl} className="p-4 rounded-2xl space-y-2" style={{ backgroundColor: "#FAF6F0", border: "1px solid #EAE4DC" }}>
-                      <label className="block text-xs font-extrabold uppercase tracking-wider" style={{ color: "#111111" }}>
-                        Google Sheets Auto-Sync Webhook URL (Optional)
-                      </label>
+                    {/* Google Sheet Webhook Setup */}
+                    <form onSubmit={handleSaveSheetUrl} className="p-4 rounded-2xl space-y-3" style={{ backgroundColor: "#FAF6F0", border: "1px solid #EAE4DC" }}>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label className="text-xs font-extrabold uppercase tracking-wider" style={{ color: "#111111" }}>
+                          Connected Google Sheet Web App URL
+                        </label>
+                        <button
+                          type="button"
+                          onClick={handleCopyScript}
+                          className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-white border cursor-pointer hover:border-[#E36613]"
+                          style={{ borderColor: "#EAE4DC", color: "#111111" }}
+                        >
+                          <HiClipboardCopy className="w-3.5 h-3.5" />
+                          {scriptCopied ? "Apps Script Copied!" : "Copy Apps Script for Sheet"}
+                        </button>
+                      </div>
+                      <p className="text-[11px] m-0 leading-relaxed" style={{ color: "#666666" }}>
+                        In your Google Sheet, go to <strong>Extensions → Apps Script</strong>, paste the script, click <strong>Deploy → New deployment → Web app</strong> (Anyone), then paste the `/exec` URL here (or set <code>VITE_GOOGLE_SHEET_URL</code>).
+                      </p>
                       <div className="flex flex-col sm:flex-row gap-2">
                         <input
                           type="url"
@@ -720,7 +812,7 @@ const Offers = () => {
                       </div>
                       {sheetSavedMsg && (
                         <p className="text-xs font-bold m-0" style={{ color: "#166534" }}>
-                          Google Sheets webhook saved. New entries will sync automatically.
+                          Google Sheets Web App URL saved. New entries sync automatically.
                         </p>
                       )}
                     </form>
@@ -757,7 +849,7 @@ const Offers = () => {
                       </div>
                     ) : (
                       <div className="text-center py-10 text-sm" style={{ color: "#777777" }}>
-                        No customer entries yet. Leads appear here as soon as someone spins the wheel.
+                        No customer entries yet.
                       </div>
                     )}
                   </div>
@@ -767,8 +859,8 @@ const Offers = () => {
           </motion.div>
         )}
       </AnimatePresence>
-    </main>
+    </div>
   );
 };
 
-export default Offers;
+export default Game;

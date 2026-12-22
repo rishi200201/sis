@@ -622,48 +622,6 @@ const Home = () => {
         </div>
       </section>
 
-      {/* ── 7B. SPIN & WIN DISCOUNT ENGAGEMENT BANNER ── */}
-      <section className="py-10 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: "#F9F1DF" }}>
-        <div className="max-w-[1410px] mx-auto">
-          <div
-            className="rounded-[20px] p-6 sm:p-10 bg-white flex flex-col lg:flex-row items-center justify-between gap-6"
-            style={{ border: "1px solid #EAE4DC", boxShadow: "0 10px 30px rgba(17,17,17,0.04)" }}
-          >
-            <div className="text-center lg:text-left">
-              <span
-                className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-3 text-white"
-                style={{ backgroundColor: "#E36613" }}
-              >
-                <HiSparkles className="w-3.5 h-3.5" />
-                Customer Rewards
-              </span>
-              <h2
-                className="font-bold mb-2 leading-snug"
-                style={{
-                  fontSize: "clamp(1.5rem, 3vw, 2.15rem)",
-                  color: "#111111",
-                  fontFamily: "'Libre Baskerville', Georgia, serif",
-                }}
-              >
-                Spin &amp; Win Instant Discounts
-              </h2>
-              <p className="text-sm sm:text-base max-w-xl m-0" style={{ color: "#555555" }}>
-                Share your contact details, spin the reward wheel, and unlock up to 15% OFF or ₹50 OFF Combo coupons for your order.
-              </p>
-            </div>
-            <Link
-              to="/offers"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-[30px] font-bold text-sm text-white transition-all duration-200 hover:bg-[#111111] flex-shrink-0"
-              style={{ backgroundColor: "#E36613" }}
-            >
-              <HiSparkles className="w-4 h-4" />
-              Play Spin &amp; Win
-              <HiArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
       {/* ── 8. CUSTOMER REVIEWS ── */}
       <section className="py-12 px-4 sm:px-6 lg:px-8 bg-white">
         <div className="max-w-[1410px] mx-auto">
