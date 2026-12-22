@@ -24,92 +24,13 @@ import {
   saveLeadRecord,
   clearAllLeads,
   exportLeadsToExcelCsv,
-  getSheetWebhookUrl,
-  saveSheetWebhookUrl,
 } from "../utils/leadsStorage";
 import { validateCustomerLead } from "../utils/leadValidation";
 
 const WHATSAPP = "919840929841";
-const OWNER_PIN = "9841";
+const OWNER_PIN = "9821";
 const GOOGLE_SHEET_URL =
   "https://docs.google.com/spreadsheets/d/11wT7pjxaLPCuPiI7Sugg3UwKMxd-HrPREPo0JcrfMRg/edit?usp=sharing";
-
-const APPS_SCRIPT_SNIPPET = `const SPREADSHEET_ID = "11wT7pjxaLPCuPiI7Sugg3UwKMxd-HrPREPo0JcrfMRg";
-
-function normalizePhone10(value) {
-  return String(value || "").replace(/\\D/g, "").slice(-10);
-}
-
-function findRowByPhone(sheet, phone10) {
-  const lastRow = sheet.getLastRow();
-  if (!phone10 || lastRow <= 1) return null;
-  const rows = sheet.getRange(2, 1, lastRow - 1, 7).getValues();
-  for (let i = 0; i < rows.length; i++) {
-    if (normalizePhone10(rows[i][2]) === phone10) {
-      return {
-        rowNum: i + 2,
-        name: rows[i][1] || "",
-        phone: String(rows[i][2] || ""),
-        prizeLabel: String(rows[i][5] || ""),
-        couponCode: String(rows[i][6] || "")
-      };
-    }
-  }
-  return null;
-}
-
-function doGet(e) {
-  const checkPhone = normalizePhone10(e && e.parameter && e.parameter.checkPhone);
-  if (checkPhone && checkPhone.length === 10) {
-    const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheets()[0];
-    const match = findRowByPhone(sheet, checkPhone);
-    if (match && match.couponCode && match.couponCode !== "-") {
-      return ContentService.createTextOutput(JSON.stringify({
-        status: "duplicate",
-        exists: true,
-        name: match.name,
-        prizeLabel: match.prizeLabel,
-        couponCode: match.couponCode
-      })).setMimeType(ContentService.MimeType.JSON);
-    }
-    return ContentService.createTextOutput(JSON.stringify({ status: "ok", exists: false })).setMimeType(ContentService.MimeType.JSON);
-  }
-  return ContentService.createTextOutput(JSON.stringify({ status: "connected", sheetId: SPREADSHEET_ID })).setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheets()[0];
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(["Date & Time", "Customer Name", "Phone Number", "Delivery Address", "Product Interest", "Discount Won", "Coupon Code"]);
-  }
-  const data = JSON.parse((e && e.postData && e.postData.contents) || "{}");
-  const phone10 = normalizePhone10(data.phoneDigits || data.phone);
-  if (!/^[6-9]\\d{9}$/.test(phone10) || !String(data.name || "").trim()) {
-    return ContentService.createTextOutput(JSON.stringify({ status: "invalid" })).setMimeType(ContentService.MimeType.JSON);
-  }
-  const match = findRowByPhone(sheet, phone10);
-  if (match) {
-    if (match.couponCode && match.couponCode !== "-") {
-      return ContentService.createTextOutput(JSON.stringify({ status: "duplicate", prizeLabel: match.prizeLabel, couponCode: match.couponCode })).setMimeType(ContentService.MimeType.JSON);
-    }
-    sheet.getRange(match.rowNum, 2).setValue(data.name || "");
-    sheet.getRange(match.rowNum, 4).setValue(data.address || "");
-    sheet.getRange(match.rowNum, 5).setValue(data.interest || "");
-    sheet.getRange(match.rowNum, 6).setValue(data.prizeLabel || "");
-    sheet.getRange(match.rowNum, 7).setValue(data.couponCode || "");
-    return ContentService.createTextOutput(JSON.stringify({ status: "updated" })).setMimeType(ContentService.MimeType.JSON);
-  }
-  sheet.appendRow([
-    data.createdAt || new Date().toLocaleString("en-IN"),
-    data.name || "",
-    phone10,
-    data.address || "",
-    data.interest || "",
-    data.prizeLabel || "",
-    data.couponCode || ""
-  ]);
-  return ContentService.createTextOutput(JSON.stringify({ status: "ok" })).setMimeType(ContentService.MimeType.JSON);
-}`;
 
 const INTEREST_OPTIONS = [
   "Multi-Seed Health Podi",
@@ -195,9 +116,6 @@ const Game = () => {
   const [pinError, setPinError] = useState("");
   const [unlocked, setUnlocked] = useState(false);
   const [leads, setLeads] = useState(() => getSavedLeads());
-  const [sheetUrl, setSheetUrl] = useState(() => getSheetWebhookUrl());
-  const [sheetSavedMsg, setSheetSavedMsg] = useState(false);
-  const [scriptCopied, setScriptCopied] = useState(false);
   const [syncingAll, setSyncingAll] = useState(false);
   const [syncStatusMsg, setSyncStatusMsg] = useState("");
 
@@ -350,19 +268,6 @@ const Game = () => {
     } else {
       setPinError("Incorrect PIN. Please try again.");
     }
-  };
-
-  const handleSaveSheetUrl = (e) => {
-    e.preventDefault();
-    saveSheetWebhookUrl(sheetUrl);
-    setSheetSavedMsg(true);
-    setTimeout(() => setSheetSavedMsg(false), 3000);
-  };
-
-  const handleCopyScript = () => {
-    navigator.clipboard?.writeText(APPS_SCRIPT_SNIPPET);
-    setScriptCopied(true);
-    setTimeout(() => setScriptCopied(false), 2500);
   };
 
   const handleSyncAllToSheet = async () => {
@@ -962,53 +867,11 @@ const Game = () => {
                       </div>
                     </div>
 
-                    {/* Google Sheet Webhook Setup */}
-                    <form onSubmit={handleSaveSheetUrl} className="p-4 rounded-2xl space-y-3" style={{ backgroundColor: "#FAF6F0", border: "1px solid #EAE4DC" }}>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <label className="text-xs font-extrabold uppercase tracking-wider" style={{ color: "#111111" }}>
-                          Connected Google Sheet Web App URL
-                        </label>
-                        <button
-                          type="button"
-                          onClick={handleCopyScript}
-                          className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-white border cursor-pointer hover:border-[#E36613]"
-                          style={{ borderColor: "#EAE4DC", color: "#111111" }}
-                        >
-                          <HiClipboardCopy className="w-3.5 h-3.5" />
-                          {scriptCopied ? "Apps Script Copied!" : "Copy Apps Script for Sheet"}
-                        </button>
-                      </div>
-                      <p className="text-[11px] m-0 leading-relaxed" style={{ color: "#666666" }}>
-                        Update your Google Sheet&apos;s Apps Script to enable global duplicate-phone checking across all devices.
+                    {syncStatusMsg && (
+                      <p className="text-xs font-bold m-0" style={{ color: "#E36613" }}>
+                        {syncStatusMsg}
                       </p>
-                      <div className="flex flex-col sm:flex-row gap-2">
-                        <input
-                          type="url"
-                          placeholder="https://script.google.com/macros/s/.../exec"
-                          value={sheetUrl}
-                          onChange={(e) => setSheetUrl(e.target.value)}
-                          className="flex-1 rounded-xl px-3 py-2 text-xs bg-white border focus:outline-none"
-                          style={{ borderColor: "#EAE4DC", color: "#111111" }}
-                        />
-                        <button
-                          type="submit"
-                          className="px-4 py-2 rounded-xl text-xs font-bold text-white cursor-pointer"
-                          style={{ backgroundColor: "#111111" }}
-                        >
-                          Save URL
-                        </button>
-                      </div>
-                      {sheetSavedMsg && (
-                        <p className="text-xs font-bold m-0" style={{ color: "#166534" }}>
-                          Google Sheets Web App URL saved. New entries sync automatically.
-                        </p>
-                      )}
-                      {syncStatusMsg && (
-                        <p className="text-xs font-bold m-0" style={{ color: "#E36613" }}>
-                          {syncStatusMsg}
-                        </p>
-                      )}
-                    </form>
+                    )}
 
                     {/* Leads Table */}
                     {leads.length > 0 ? (
