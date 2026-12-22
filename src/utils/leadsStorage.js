@@ -1,5 +1,7 @@
 const STORAGE_KEY = "sis_discount_leads_v1";
 const SHEET_URL_KEY = "sis_google_sheet_webhook";
+const DEFAULT_GOOGLE_SHEET_URL =
+  "https://script.google.com/macros/s/AKfycbyIgGtiVH4kVnp48NGP2_eJIPSxELu-ACYaJ3EoQ3EZCQPOXuyKSqY7me0t_4JAkQEl/exec";
 
 export function getSavedLeads() {
   try {
@@ -18,7 +20,7 @@ export function findLeadByPhone(phone) {
 }
 
 export function getSheetWebhookUrl() {
-  const envUrl = import.meta.env.VITE_GOOGLE_SHEET_URL || "";
+  const envUrl = import.meta.env.VITE_GOOGLE_SHEET_URL || DEFAULT_GOOGLE_SHEET_URL;
   try {
     return localStorage.getItem(SHEET_URL_KEY) || envUrl;
   } catch {
@@ -53,7 +55,8 @@ export async function saveLeadRecord(lead) {
       await fetch(webhookUrl, {
         method: "POST",
         mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(lead),
       });
     } catch {
