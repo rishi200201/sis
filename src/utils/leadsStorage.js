@@ -1,4 +1,5 @@
 const STORAGE_KEY = "sis_discount_leads_v1";
+const DEVICE_WON_KEY = "sis_device_won_coupon_v1";
 const SHEET_URL_KEY = "sis_google_sheet_webhook";
 const DEFAULT_GOOGLE_SHEET_URL =
   "https://script.google.com/macros/s/AKfycbyIgGtiVH4kVnp48NGP2_eJIPSxELu-ACYaJ3EoQ3EZCQPOXuyKSqY7me0t_4JAkQEl/exec";
@@ -17,6 +18,26 @@ export function findLeadByPhone(phone) {
   const digits = String(phone || "").replace(/\D/g, "").slice(-10);
   if (!digits) return null;
   return getSavedLeads().find((item) => item.phoneDigits === digits) || null;
+}
+
+export function getDeviceWonLead() {
+  try {
+    const raw = localStorage.getItem(DEVICE_WON_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed && parsed.couponCode && parsed.couponCode !== "-" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveDeviceWonLead(lead) {
+  try {
+    if (lead && lead.couponCode && lead.couponCode !== "-") {
+      localStorage.setItem(DEVICE_WON_KEY, JSON.stringify(lead));
+    }
+  } catch {
+    // ignore storage errors
+  }
 }
 
 export function getSheetWebhookUrl() {
@@ -40,11 +61,36 @@ export function saveSheetWebhookUrl(url) {
   }
 }
 
+export async function checkPhoneInGoogleSheet(phone10) {
+  const webhookUrl = getSheetWebhookUrl();
+  if (!webhookUrl || !phone10) return { exists: false };
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  try {
+    const sep = webhookUrl.includes("?") ? "&" : "?";
+    const res = await fetch(`${webhookUrl}${sep}checkPhone=${encodeURIComponent(phone10)}`, {
+      method: "GET",
+      signal: controller.signal,
+    });
+    if (!res.ok) return { exists: false };
+    const data = await res.json();
+    return data && data.exists ? data : { exists: false };
+  } catch {
+    return { exists: false };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export async function saveLeadRecord(lead) {
   const existing = getSavedLeads().filter((item) => item.phoneDigits !== lead.phoneDigits);
   const updated = [lead, ...existing];
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    if (lead.couponCode && lead.couponCode !== "-") {
+      saveDeviceWonLead(lead);
+    }
   } catch {
     // ignore storage errors
   }
@@ -70,6 +116,7 @@ export async function saveLeadRecord(lead) {
 export function clearAllLeads() {
   try {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(DEVICE_WON_KEY);
   } catch {
     // ignore
   }
@@ -105,7 +152,6 @@ export function exportLeadsToExcelCsv(leads) {
       .join(",")
   );
 
-  // UTF-8 BOM ensures Excel opens the CSV cleanly with Indian Rupee symbol and formatting
   const csvContent = "\uFEFF" + [headers.map(escapeCsvCell).join(","), ...rows].join("\r\n");
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);

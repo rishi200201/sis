@@ -14,16 +14,20 @@ import {
   HiTrash,
   HiExternalLink,
   HiArrowLeft,
+  HiShieldCheck,
 } from "react-icons/hi";
 import {
   getSavedLeads,
   findLeadByPhone,
+  getDeviceWonLead,
+  checkPhoneInGoogleSheet,
   saveLeadRecord,
   clearAllLeads,
   exportLeadsToExcelCsv,
   getSheetWebhookUrl,
   saveSheetWebhookUrl,
 } from "../utils/leadsStorage";
+import { validateCustomerLead } from "../utils/leadValidation";
 
 const WHATSAPP = "919840929841";
 const OWNER_PIN = "9841";
@@ -32,10 +36,45 @@ const GOOGLE_SHEET_URL =
 
 const APPS_SCRIPT_SNIPPET = `const SPREADSHEET_ID = "11wT7pjxaLPCuPiI7Sugg3UwKMxd-HrPREPo0JcrfMRg";
 
-function doGet() {
-  return ContentService.createTextOutput(
-    JSON.stringify({ status: "connected", sheetId: SPREADSHEET_ID })
-  ).setMimeType(ContentService.MimeType.JSON);
+function normalizePhone10(value) {
+  return String(value || "").replace(/\\D/g, "").slice(-10);
+}
+
+function findRowByPhone(sheet, phone10) {
+  const lastRow = sheet.getLastRow();
+  if (!phone10 || lastRow <= 1) return null;
+  const rows = sheet.getRange(2, 1, lastRow - 1, 7).getValues();
+  for (let i = 0; i < rows.length; i++) {
+    if (normalizePhone10(rows[i][2]) === phone10) {
+      return {
+        rowNum: i + 2,
+        name: rows[i][1] || "",
+        phone: String(rows[i][2] || ""),
+        prizeLabel: String(rows[i][5] || ""),
+        couponCode: String(rows[i][6] || "")
+      };
+    }
+  }
+  return null;
+}
+
+function doGet(e) {
+  const checkPhone = normalizePhone10(e && e.parameter && e.parameter.checkPhone);
+  if (checkPhone && checkPhone.length === 10) {
+    const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheets()[0];
+    const match = findRowByPhone(sheet, checkPhone);
+    if (match && match.couponCode && match.couponCode !== "-") {
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "duplicate",
+        exists: true,
+        name: match.name,
+        prizeLabel: match.prizeLabel,
+        couponCode: match.couponCode
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+    return ContentService.createTextOutput(JSON.stringify({ status: "ok", exists: false })).setMimeType(ContentService.MimeType.JSON);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ status: "connected", sheetId: SPREADSHEET_ID })).setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
@@ -44,26 +83,26 @@ function doPost(e) {
     sheet.appendRow(["Date & Time", "Customer Name", "Phone Number", "Delivery Address", "Product Interest", "Discount Won", "Coupon Code"]);
   }
   const data = JSON.parse((e && e.postData && e.postData.contents) || "{}");
-  const phone = String(data.phone || "").trim();
-  const lastRow = sheet.getLastRow();
-  if (phone && lastRow > 1) {
-    const phones = sheet.getRange(2, 3, lastRow - 1, 1).getValues();
-    for (let i = 0; i < phones.length; i++) {
-      if (String(phones[i][0]).trim() === phone) {
-        const rowNum = i + 2;
-        sheet.getRange(rowNum, 2).setValue(data.name || "");
-        sheet.getRange(rowNum, 4).setValue(data.address || "");
-        sheet.getRange(rowNum, 5).setValue(data.interest || "");
-        sheet.getRange(rowNum, 6).setValue(data.prizeLabel || "");
-        sheet.getRange(rowNum, 7).setValue(data.couponCode || "");
-        return ContentService.createTextOutput(JSON.stringify({ status: "updated" })).setMimeType(ContentService.MimeType.JSON);
-      }
+  const phone10 = normalizePhone10(data.phoneDigits || data.phone);
+  if (!/^[6-9]\\d{9}$/.test(phone10) || !String(data.name || "").trim()) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "invalid" })).setMimeType(ContentService.MimeType.JSON);
+  }
+  const match = findRowByPhone(sheet, phone10);
+  if (match) {
+    if (match.couponCode && match.couponCode !== "-") {
+      return ContentService.createTextOutput(JSON.stringify({ status: "duplicate", prizeLabel: match.prizeLabel, couponCode: match.couponCode })).setMimeType(ContentService.MimeType.JSON);
     }
+    sheet.getRange(match.rowNum, 2).setValue(data.name || "");
+    sheet.getRange(match.rowNum, 4).setValue(data.address || "");
+    sheet.getRange(match.rowNum, 5).setValue(data.interest || "");
+    sheet.getRange(match.rowNum, 6).setValue(data.prizeLabel || "");
+    sheet.getRange(match.rowNum, 7).setValue(data.couponCode || "");
+    return ContentService.createTextOutput(JSON.stringify({ status: "updated" })).setMimeType(ContentService.MimeType.JSON);
   }
   sheet.appendRow([
     data.createdAt || new Date().toLocaleString("en-IN"),
     data.name || "",
-    phone,
+    phone10,
     data.address || "",
     data.interest || "",
     data.prizeLabel || "",
@@ -130,17 +169,24 @@ function generateCouponCode(prefix) {
 }
 
 const Game = () => {
+  const existingDeviceWin = getDeviceWonLead();
+
   const [form, setForm] = useState({
     name: "",
     phone: "",
-    address: "",
+    street: "",
+    city: "",
+    pincode: "",
     interest: "Combo Packs",
   });
+  const [validatedLead, setValidatedLead] = useState(null);
   const [errors, setErrors] = useState({});
-  const [step, setStep] = useState("form"); // 'form' | 'wheel' | 'result'
+  const [checkingDuplicate, setCheckingDuplicate] = useState(false);
+  const [duplicateNotice, setDuplicateNotice] = useState("");
+  const [step, setStep] = useState(existingDeviceWin ? "result" : "form");
   const [spinning, setSpinning] = useState(false);
   const [rotation, setRotation] = useState(0);
-  const [wonRecord, setWonRecord] = useState(null);
+  const [wonRecord, setWonRecord] = useState(existingDeviceWin);
   const [copied, setCopied] = useState(false);
 
   // Owner leads modal state
@@ -172,53 +218,82 @@ const Game = () => {
     });
   }, [sliceAngle]);
 
-  const validateForm = () => {
-    const e = {};
-    if (!form.name.trim() || form.name.trim().length < 2) {
-      e.name = "Please enter your full name";
-    }
-    const digits = form.phone.replace(/\D/g, "");
-    if (digits.length < 10) {
-      e.phone = "Please enter a valid 10-digit phone number";
-    }
-    if (!form.address.trim() || form.address.trim().length < 6) {
-      e.address = "Please enter your delivery address and city";
-    }
-    setErrors(e);
-    return Object.keys(e).length === 0;
-  };
-
   const handleFormSubmit = async (e) => {
     e.preventDefault();
-    if (!validateForm()) return;
+    if (checkingDuplicate) return;
 
-    const existing = findLeadByPhone(form.phone);
-    if (existing && existing.couponCode && existing.couponCode !== "-") {
-      setWonRecord(existing);
+    const validation = validateCustomerLead(form);
+    setErrors(validation.errors);
+    if (!validation.isValid) return;
+
+    const phone10 = validation.normalizedPhone;
+    const formattedAddress = validation.formattedAddress;
+
+    // 1. Check same device lock first
+    const deviceWin = getDeviceWonLead();
+    if (deviceWin) {
+      setDuplicateNotice("You have already spun the wheel on this device. Here is your saved reward.");
+      setWonRecord(deviceWin);
       setStep("result");
       return;
     }
 
-    // Sync customer details immediately to Google Sheet as soon as Step 1 is submitted
-    const phoneDigits = form.phone.replace(/\D/g, "").slice(-10);
-    const initialRecord = {
-      id: existing?.id || `${Date.now()}`,
-      createdAt: existing?.createdAt || new Date().toLocaleString("en-IN"),
+    // 2. Check local cache by phone
+    const localExisting = findLeadByPhone(phone10);
+    if (localExisting && localExisting.couponCode && localExisting.couponCode !== "-") {
+      setDuplicateNotice("This mobile number has already claimed a discount. Here is your coupon.");
+      setWonRecord(localExisting);
+      setStep("result");
+      return;
+    }
+
+    // 3. Check live Google Sheet globally (blocks Incognito / other-device duplicates)
+    setCheckingDuplicate(true);
+    const remoteCheck = await checkPhoneInGoogleSheet(phone10);
+    setCheckingDuplicate(false);
+
+    if (remoteCheck && remoteCheck.exists) {
+      const existingRemoteRecord = {
+        id: `${Date.now()}`,
+        createdAt: new Date().toLocaleString("en-IN"),
+        name: remoteCheck.name || form.name.trim(),
+        phone: phone10,
+        phoneDigits: phone10,
+        address: formattedAddress,
+        interest: form.interest,
+        prizeLabel: remoteCheck.prizeLabel,
+        couponCode: remoteCheck.couponCode,
+      };
+      setDuplicateNotice("This phone number has already played and claimed a coupon.");
+      setWonRecord(existingRemoteRecord);
+      setStep("result");
+      return;
+    }
+
+    const preparedLead = {
+      id: localExisting?.id || `${Date.now()}`,
+      createdAt: localExisting?.createdAt || new Date().toLocaleString("en-IN"),
       name: form.name.trim(),
-      phone: form.phone.trim(),
-      phoneDigits,
-      address: form.address.trim(),
+      phone: phone10,
+      phoneDigits: phone10,
+      address: formattedAddress,
       interest: form.interest,
+    };
+
+    setValidatedLead(preparedLead);
+
+    // Sync verified details immediately to Google Sheet as Pending Spin
+    saveLeadRecord({
+      ...preparedLead,
       prizeLabel: "Pending Spin",
       couponCode: "-",
-    };
-    saveLeadRecord(initialRecord).then((updated) => setLeads(updated));
+    }).then((updated) => setLeads(updated));
 
     setStep("wheel");
   };
 
   const handleSpin = () => {
-    if (spinning) return;
+    if (spinning || !validatedLead) return;
     setSpinning(true);
 
     const winIndex = pickWeightedSliceIndex();
@@ -232,15 +307,8 @@ const Game = () => {
 
     setTimeout(async () => {
       const couponCode = generateCouponCode(chosenSlice.codePrefix);
-      const phoneDigits = form.phone.replace(/\D/g, "").slice(-10);
       const record = {
-        id: `${Date.now()}`,
-        createdAt: new Date().toLocaleString("en-IN"),
-        name: form.name.trim(),
-        phone: form.phone.trim(),
-        phoneDigits,
-        address: form.address.trim(),
-        interest: form.interest,
+        ...validatedLead,
         prizeLabel: chosenSlice.label,
         couponCode,
       };
@@ -379,7 +447,7 @@ const Game = () => {
             Unlock Your Exclusive Discount
           </h1>
           <p className="text-sm sm:text-base m-0" style={{ color: "#444444" }}>
-            Fill in your details first to unlock the reward wheel and win an instant discount coupon.
+            Enter your verified contact &amp; delivery details to spin once and win an instant discount coupon.
           </p>
 
           {/* Progress Steps */}
@@ -429,14 +497,20 @@ const Game = () => {
                   className="p-6 sm:p-8 rounded-[20px] bg-white"
                   style={{ border: "1px solid #EAE4DC", boxShadow: "0 12px 32px rgba(17,17,17,0.05)" }}
                 >
-                  <h2
-                    className="font-bold text-xl mb-1.5"
-                    style={{ color: "#111111", fontFamily: "'Libre Baskerville', Georgia, serif" }}
-                  >
-                    Enter Your Details
-                  </h2>
-                  <p className="text-xs sm:text-sm mb-6" style={{ color: "#666666" }}>
-                    Complete this quick form to unlock your spin.
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <h2
+                      className="font-bold text-xl m-0"
+                      style={{ color: "#111111", fontFamily: "'Libre Baskerville', Georgia, serif" }}
+                    >
+                      Enter Your Details
+                    </h2>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold" style={{ color: "#E36613" }}>
+                      <HiShieldCheck className="w-4 h-4" />
+                      1 Spin / Customer
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm mb-5" style={{ color: "#666666" }}>
+                    Real details are required so we can apply your coupon to your delivery.
                   </p>
 
                   <form onSubmit={handleFormSubmit} className="space-y-4" noValidate>
@@ -446,7 +520,7 @@ const Game = () => {
                       </label>
                       <input
                         type="text"
-                        placeholder="Enter your full name"
+                        placeholder="e.g. Lakshmi Narayanan"
                         value={form.name}
                         onChange={(e) => {
                           setForm((p) => ({ ...p, name: e.target.value }));
@@ -455,16 +529,18 @@ const Game = () => {
                         className={inputBase}
                         style={{ ...inputStyle, borderColor: errors.name ? "#D0473E" : "#EAE4DC" }}
                       />
-                      {errors.name && <p className="text-xs mt-1" style={{ color: "#D0473E" }}>{errors.name}</p>}
+                      {errors.name && <p className="text-xs mt-1 m-0" style={{ color: "#D0473E" }}>{errors.name}</p>}
                     </div>
 
                     <div>
                       <label className="block text-xs font-extrabold uppercase tracking-wider mb-1.5" style={{ color: "#444444" }}>
-                        Phone / WhatsApp Number *
+                        10-Digit Mobile / WhatsApp Number *
                       </label>
                       <input
                         type="tel"
-                        placeholder="10-digit mobile number"
+                        inputMode="numeric"
+                        maxLength={13}
+                        placeholder="e.g. 9840929841"
                         value={form.phone}
                         onChange={(e) => {
                           setForm((p) => ({ ...p, phone: e.target.value }));
@@ -473,25 +549,65 @@ const Game = () => {
                         className={inputBase}
                         style={{ ...inputStyle, borderColor: errors.phone ? "#D0473E" : "#EAE4DC" }}
                       />
-                      {errors.phone && <p className="text-xs mt-1" style={{ color: "#D0473E" }}>{errors.phone}</p>}
+                      {errors.phone && <p className="text-xs mt-1 m-0" style={{ color: "#D0473E" }}>{errors.phone}</p>}
                     </div>
 
                     <div>
                       <label className="block text-xs font-extrabold uppercase tracking-wider mb-1.5" style={{ color: "#444444" }}>
-                        Delivery Address *
+                        Door No, Street &amp; Area *
                       </label>
-                      <textarea
-                        rows={3}
-                        placeholder="House / Street, Area, City & Pincode"
-                        value={form.address}
+                      <input
+                        type="text"
+                        placeholder="e.g. No 190, 164th Street, Muthamizh Nagar"
+                        value={form.street}
                         onChange={(e) => {
-                          setForm((p) => ({ ...p, address: e.target.value }));
-                          if (errors.address) setErrors((p) => ({ ...p, address: "" }));
+                          setForm((p) => ({ ...p, street: e.target.value }));
+                          if (errors.street) setErrors((p) => ({ ...p, street: "" }));
                         }}
-                        className={`${inputBase} resize-none`}
-                        style={{ ...inputStyle, borderColor: errors.address ? "#D0473E" : "#EAE4DC" }}
+                        className={inputBase}
+                        style={{ ...inputStyle, borderColor: errors.street ? "#D0473E" : "#EAE4DC" }}
                       />
-                      {errors.address && <p className="text-xs mt-1" style={{ color: "#D0473E" }}>{errors.address}</p>}
+                      {errors.street && <p className="text-xs mt-1 m-0" style={{ color: "#D0473E" }}>{errors.street}</p>}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-extrabold uppercase tracking-wider mb-1.5" style={{ color: "#444444" }}>
+                          City / Town *
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Chennai"
+                          value={form.city}
+                          onChange={(e) => {
+                            setForm((p) => ({ ...p, city: e.target.value }));
+                            if (errors.city) setErrors((p) => ({ ...p, city: "" }));
+                          }}
+                          className={inputBase}
+                          style={{ ...inputStyle, borderColor: errors.city ? "#D0473E" : "#EAE4DC" }}
+                        />
+                        {errors.city && <p className="text-xs mt-1 m-0" style={{ color: "#D0473E" }}>{errors.city}</p>}
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-extrabold uppercase tracking-wider mb-1.5" style={{ color: "#444444" }}>
+                          Pincode *
+                        </label>
+                        <input
+                          type="tel"
+                          inputMode="numeric"
+                          maxLength={6}
+                          placeholder="e.g. 600118"
+                          value={form.pincode}
+                          onChange={(e) => {
+                            setForm((p) => ({ ...p, pincode: e.target.value.replace(/\D/g, "").slice(0, 6) }));
+                            if (errors.pincode) setErrors((p) => ({ ...p, pincode: "" }));
+                          }}
+                          className={inputBase}
+                          style={{ ...inputStyle, borderColor: errors.pincode ? "#D0473E" : "#EAE4DC" }}
+                        />
+                        {errors.pincode && <p className="text-xs mt-1 m-0" style={{ color: "#D0473E" }}>{errors.pincode}</p>}
+                      </div>
                     </div>
 
                     <div>
@@ -512,17 +628,18 @@ const Game = () => {
 
                     <button
                       type="submit"
-                      className="w-full flex items-center justify-center gap-2 py-3.5 rounded-[30px] font-bold text-sm text-white transition-all hover:bg-[#111111] cursor-pointer mt-2"
+                      disabled={checkingDuplicate}
+                      className="w-full flex items-center justify-center gap-2 py-3.5 rounded-[30px] font-bold text-sm text-white transition-all hover:bg-[#111111] disabled:opacity-60 cursor-pointer mt-2"
                       style={{ backgroundColor: "#E36613" }}
                     >
-                      Continue to Discount Wheel
-                      <HiArrowRight className="w-4 h-4" />
+                      {checkingDuplicate ? "Verifying Details..." : "Continue to Discount Wheel"}
+                      {!checkingDuplicate && <HiArrowRight className="w-4 h-4" />}
                     </button>
                   </form>
                 </motion.div>
               )}
 
-              {step === "wheel" && (
+              {step === "wheel" && validatedLead && (
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -530,22 +647,22 @@ const Game = () => {
                   style={{ backgroundColor: "#FAF6F0", border: "1px solid #EAE4DC" }}
                 >
                   <span className="text-xs font-extrabold uppercase tracking-wider" style={{ color: "#E36613" }}>
-                    Details Saved
+                    Details Verified
                   </span>
                   <h2
                     className="font-bold text-2xl mt-1 mb-3"
                     style={{ color: "#111111", fontFamily: "'Libre Baskerville', Georgia, serif" }}
                   >
-                    Ready, {form.name.split(" ")[0]}!
+                    Ready, {validatedLead.name.split(" ")[0]}!
                   </h2>
                   <p className="text-sm leading-relaxed mb-5" style={{ color: "#444444" }}>
                     Tap <strong>Spin the Wheel</strong> to reveal your exclusive discount on homemade podis, health mixes, or combo packs.
                   </p>
                   <div className="p-4 rounded-xl bg-white border mb-5 text-xs space-y-1.5" style={{ borderColor: "#EAE4DC", color: "#555555" }}>
-                    <div><strong style={{ color: "#111111" }}>Name:</strong> {form.name}</div>
-                    <div><strong style={{ color: "#111111" }}>Phone:</strong> {form.phone}</div>
-                    <div><strong style={{ color: "#111111" }}>Address:</strong> {form.address}</div>
-                    <div><strong style={{ color: "#111111" }}>Preference:</strong> {form.interest}</div>
+                    <div><strong style={{ color: "#111111" }}>Name:</strong> {validatedLead.name}</div>
+                    <div><strong style={{ color: "#111111" }}>Mobile:</strong> {validatedLead.phone}</div>
+                    <div><strong style={{ color: "#111111" }}>Address:</strong> {validatedLead.address}</div>
+                    <div><strong style={{ color: "#111111" }}>Preference:</strong> {validatedLead.interest}</div>
                   </div>
                   <button
                     type="button"
@@ -567,6 +684,14 @@ const Game = () => {
                   className="p-6 sm:p-8 rounded-[20px] bg-white"
                   style={{ border: "2px solid #E36613", boxShadow: "0 16px 40px rgba(227,102,19,0.12)" }}
                 >
+                  {duplicateNotice && (
+                    <div
+                      className="mb-4 p-3 rounded-xl text-xs font-bold"
+                      style={{ backgroundColor: "#FAF6F0", border: "1px solid #EAE4DC", color: "#444444" }}
+                    >
+                      {duplicateNotice}
+                    </div>
+                  )}
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-3 text-white" style={{ backgroundColor: "#E36613" }}>
                     <HiCheckCircle className="w-4 h-4" />
                     Discount Unlocked
@@ -693,10 +818,10 @@ const Game = () => {
 
               <p className="text-xs mt-4 text-center font-semibold" style={{ color: "#777777" }}>
                 {step === "form"
-                  ? "Complete step 1 to unlock the wheel."
+                  ? "Complete step 1 with real details to unlock the wheel."
                   : step === "wheel"
                     ? "Tap SPIN to claim your instant discount."
-                    : "One spin per phone number. Redeemable on WhatsApp orders."}
+                    : "One spin per phone number & device. Redeemable on WhatsApp."}
               </p>
             </div>
           </div>
@@ -854,7 +979,7 @@ const Game = () => {
                         </button>
                       </div>
                       <p className="text-[11px] m-0 leading-relaxed" style={{ color: "#666666" }}>
-                        In your Google Sheet, go to <strong>Extensions → Apps Script</strong>, paste the script, click <strong>Deploy → New deployment → Web app</strong> (Anyone), then paste the `/exec` URL here (or set <code>VITE_GOOGLE_SHEET_URL</code>).
+                        Update your Google Sheet&apos;s Apps Script to enable global duplicate-phone checking across all devices.
                       </p>
                       <div className="flex flex-col sm:flex-row gap-2">
                         <input
