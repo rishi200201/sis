@@ -32,12 +32,18 @@ const GOOGLE_SHEET_URL =
 
 const APPS_SCRIPT_SNIPPET = `const SPREADSHEET_ID = "11wT7pjxaLPCuPiI7Sugg3UwKMxd-HrPREPo0JcrfMRg";
 
+function doGet() {
+  return ContentService.createTextOutput(
+    JSON.stringify({ status: "connected", sheetId: SPREADSHEET_ID })
+  ).setMimeType(ContentService.MimeType.JSON);
+}
+
 function doPost(e) {
   const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheets()[0];
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(["Date & Time", "Customer Name", "Phone Number", "Delivery Address", "Product Interest", "Discount Won", "Coupon Code"]);
   }
-  const data = JSON.parse(e.postData.contents || "{}");
+  const data = JSON.parse((e && e.postData && e.postData.contents) || "{}");
   const phone = String(data.phone || "").trim();
   const lastRow = sheet.getLastRow();
   if (phone && lastRow > 1) {
@@ -146,6 +152,8 @@ const Game = () => {
   const [sheetUrl, setSheetUrl] = useState(() => getSheetWebhookUrl());
   const [sheetSavedMsg, setSheetSavedMsg] = useState(false);
   const [scriptCopied, setScriptCopied] = useState(false);
+  const [syncingAll, setSyncingAll] = useState(false);
+  const [syncStatusMsg, setSyncStatusMsg] = useState("");
 
   const sliceAngle = 360 / WHEEL_SLICES.length;
 
@@ -287,6 +295,18 @@ const Game = () => {
     navigator.clipboard?.writeText(APPS_SCRIPT_SNIPPET);
     setScriptCopied(true);
     setTimeout(() => setScriptCopied(false), 2500);
+  };
+
+  const handleSyncAllToSheet = async () => {
+    if (!leads.length || syncingAll) return;
+    setSyncingAll(true);
+    setSyncStatusMsg("");
+    for (const item of [...leads].reverse()) {
+      await saveLeadRecord(item);
+    }
+    setSyncingAll(false);
+    setSyncStatusMsg(`Sent ${leads.length} lead(s) to Google Sheet. Refresh your sheet to verify.`);
+    setTimeout(() => setSyncStatusMsg(""), 5000);
   };
 
   const inputBase = "w-full rounded-xl px-4 py-3 text-sm font-semibold transition-all focus:outline-none";
@@ -792,6 +812,17 @@ const Game = () => {
                         {leads.length > 0 && (
                           <button
                             type="button"
+                            disabled={syncingAll}
+                            onClick={handleSyncAllToSheet}
+                            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold bg-[#FAF6F0] border cursor-pointer hover:border-[#E36613] disabled:opacity-60"
+                            style={{ borderColor: "#EAE4DC", color: "#111111" }}
+                          >
+                            {syncingAll ? "Syncing..." : "Sync Leads to Sheet"}
+                          </button>
+                        )}
+                        {leads.length > 0 && (
+                          <button
+                            type="button"
                             onClick={() => {
                               clearAllLeads();
                               setLeads([]);
@@ -845,6 +876,11 @@ const Game = () => {
                       {sheetSavedMsg && (
                         <p className="text-xs font-bold m-0" style={{ color: "#166534" }}>
                           Google Sheets Web App URL saved. New entries sync automatically.
+                        </p>
+                      )}
+                      {syncStatusMsg && (
+                        <p className="text-xs font-bold m-0" style={{ color: "#E36613" }}>
+                          {syncStatusMsg}
                         </p>
                       )}
                     </form>

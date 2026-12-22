@@ -3,6 +3,12 @@
 
 const SPREADSHEET_ID = "11wT7pjxaLPCuPiI7Sugg3UwKMxd-HrPREPo0JcrfMRg";
 
+function doGet() {
+  return ContentService.createTextOutput(
+    JSON.stringify({ status: "connected", sheetId: SPREADSHEET_ID })
+  ).setMimeType(ContentService.MimeType.JSON);
+}
+
 function doPost(e) {
   const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheets()[0];
 
@@ -18,7 +24,7 @@ function doPost(e) {
     ]);
   }
 
-  const data = JSON.parse(e.postData.contents || "{}");
+  const data = JSON.parse((e && e.postData && e.postData.contents) || "{}");
   const phone = String(data.phone || "").trim();
   const lastRow = sheet.getLastRow();
 
