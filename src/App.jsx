@@ -5,6 +5,7 @@ import "./index.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import WhatsAppFloat from "./components/WhatsAppFloat";
+import MobileBottomNav from "./components/MobileBottomNav";
 import Home from "./pages/Home";
 import About from "./pages/About";
 import Products from "./pages/Products";
@@ -28,12 +29,15 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<About />} />
             <Route path="/products" element={<Products />} />
+            <Route path="/combos" element={<Products defaultTab="combos" />} />
+            <Route path="/gifting" element={<Products defaultTab="gifting" />} />
             <Route path="/reviews" element={<Reviews />} />
             <Route path="/contact" element={<Contact />} />
           </Routes>
         </div>
         <Footer />
         <WhatsAppFloat />
+        <MobileBottomNav />
       </div>
     </BrowserRouter>
   );

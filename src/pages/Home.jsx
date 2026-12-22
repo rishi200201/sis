@@ -1,543 +1,715 @@
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence, useInView } from "framer-motion";
 import { Link } from "react-router-dom";
-import { FaWhatsapp, FaStar } from "react-icons/fa";
+import { FaStar } from "react-icons/fa";
 import {
-  HiArrowRight, HiSparkles, HiHeart, HiShieldCheck,
+  HiArrowRight,
+  HiChevronLeft,
+  HiChevronRight,
+  HiHeart,
+  HiShieldCheck,
+  HiSparkles,
+  HiTruck,
+  HiChatAlt2,
 } from "react-icons/hi";
-import { GiMortar } from "react-icons/gi";
-import { MdDeliveryDining } from "react-icons/md";
+import { GiMortar, GiWheat } from "react-icons/gi";
 import ProductCard from "../components/ProductCard";
-import { products } from "../data/projects";
+import ReviewCard from "../components/ReviewCard";
+import { products, combos } from "../data/projects";
+import { reviews } from "../data/reviews";
 
-const WHATSAPP = "919840929841";
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 40 },
-  visible: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, delay: i * 0.1, ease: "easeOut" },
-  }),
-};
-
-const whyItems = [
+const HERO_SLIDES = [
   {
-    icon: <HiHeart className="w-7 h-7" />,
-    title: "Homemade in Small Batches",
-    desc: "Prepared with care and responsibility in our own kitchen — never factory-made.",
+    id: 1,
+    eyebrow: "100% Natural · Zero Preservatives",
+    title: "Healthy Choices for Every Family",
+    subtitle:
+      "Homemade South Indian spice podis, heritage Sathu Maavu, and aromatic masalas crafted fresh in small batches.",
+    ctaLabel: "Shop All Products",
+    ctaTo: "/products",
+    secondaryLabel: "Explore Combos",
+    secondaryTo: "/combos",
+    bannerImages: [
+      { src: "/images/multiseed-hero.jpeg", alt: "Multi-Seed Health Podi" },
+      { src: "/images/kulumbu-thool-studio.jpeg", alt: "Kulumbu Millagai Thool" },
+      { src: "/images/chilli-powder.jpeg", alt: "Pure Chilli Powder" },
+    ],
+    bg: "linear-gradient(110deg, #FAF6F0 0%, #F9F1DF 55%, #F2E2C6 100%)",
   },
   {
-    icon: <GiMortar className="w-7 h-7" />,
-    title: "Rooted in Tradition",
-    desc: "Every recipe is rooted in Indian culinary wisdom, passed down through generations.",
+    id: 2,
+    eyebrow: "Combo Value · Starting at ₹299",
+    title: "Curated Combo Packs for Every Kitchen",
+    subtitle:
+      "Bundle The Traditional Trio (₹299), Signature Masala Collection (₹300), The Nutrition Duo (₹550), or Wholesome Family Combo (₹650).",
+    ctaLabel: "Shop Combo Packs",
+    ctaTo: "/combos",
+    secondaryLabel: "View Singles",
+    secondaryTo: "/products",
+    bannerImages: [
+      { src: "/images/combo-traditional-trio.jpeg", alt: "The Traditional Trio" },
+      { src: "/images/combo-nutrition-duo.jpeg", alt: "The Nutrition Duo" },
+      { src: "/images/combo-wholesome-family.jpeg", alt: "Wholesome Family Combo" },
+    ],
+    bg: "linear-gradient(110deg, #F9F1DF 0%, #FAF6F0 55%, #F5E6CD 100%)",
   },
   {
-    icon: <HiShieldCheck className="w-7 h-7" />,
-    title: "Carefully Chosen Ingredients",
-    desc: "Only natural, carefully selected ingredients — no preservatives, no artificial additives.",
-  },
-  {
-    icon: <MdDeliveryDining className="w-7 h-7" />,
-    title: "Health Without Compromise",
-    desc: "Thoughtfully made for children and adults to enjoy daily nutrition, effortlessly.",
+    id: 3,
+    eyebrow: "Daily Family Nutrition",
+    title: "Heritage Health Mixes & Instant Blends",
+    subtitle:
+      "Slow-roasted Karuppu Kavuni Sathu Maavu and kid-loved Choco Nuts Instant Health Mix crafted for everyday nourishment.",
+    ctaLabel: "Shop Health Mixes",
+    ctaTo: "/products?category=Health+Mixes",
+    secondaryLabel: "Nutrition Duo ₹550",
+    secondaryTo: "/combos",
+    bannerImages: [
+      { src: "/images/kavuni-sathu-maavu-front.jpeg", alt: "Karuppu Kavuni Sathu Maavu" },
+      { src: "/images/choco-nuts.jpeg", alt: "Choco Nuts Instant Health Mix" },
+      { src: "/images/gunpowder-front.jpeg", alt: "Classic Gun Powder" },
+    ],
+    bg: "linear-gradient(110deg, #FAF6F0 0%, #F7EBD7 55%, #EFE0C5 100%)",
   },
 ];
 
-const Home = () => {
-  const featuredProducts = products.slice(0, 3);
+const HOME_TABS = [
+  "All Products",
+  "Traditional Podis",
+  "Health Mixes",
+  "Cooking Masalas",
+  "Combo Packs",
+];
+
+const EXPERIENCE_REELS = [
+  {
+    title: "Pure Chilli Powder",
+    tag: "Homemade · ₹80",
+    image: "/images/chilli-powder.jpeg",
+    to: "/products?category=Cooking+Masalas",
+  },
+  {
+    title: "Kulumbu Millagai Thool",
+    tag: "100g – 1kg · From ₹80",
+    image: "/images/kulumbu-thool-studio.jpeg",
+    to: "/products?category=Cooking+Masalas",
+  },
+  {
+    title: "Classic Gun Powder",
+    tag: "Best Seller · ₹85",
+    image: "/images/gunpowder-marketing.jpeg",
+    to: "/products?category=Traditional+Podis",
+  },
+  {
+    title: "The Traditional Trio",
+    tag: "Combo Pack · ₹299",
+    image: "/images/combo-traditional-trio.jpeg",
+    to: "/combos",
+  },
+  {
+    title: "Complete Price Menu",
+    tag: "10+ Varieties · Pan India",
+    image: "/images/menu-card.jpeg",
+    to: "/products",
+    contain: true,
+  },
+];
+
+const TRUST_CARDS = [
+  {
+    icon: <GiWheat className="w-7 h-7" />,
+    title: "Natural Ingredients",
+    desc: "Made with pure, natural ingredients.",
+  },
+  {
+    icon: <GiMortar className="w-7 h-7" />,
+    title: "Traditional Recipes",
+    desc: "Inspired by authentic homemade recipes.",
+  },
+  {
+    icon: <HiShieldCheck className="w-7 h-7" />,
+    title: "No Preservatives",
+    desc: "Free from artificial preservatives and additives.",
+  },
+  {
+    icon: <HiHeart className="w-7 h-7" />,
+    title: "Homemade Production",
+    desc: "Prepared with care in hygienic conditions.",
+  },
+  {
+    icon: <HiSparkles className="w-7 h-7" />,
+    title: "Premium Quality",
+    desc: "Carefully crafted for consistent quality.",
+  },
+];
+
+const COUNTERS = [
+  { end: 500, suffix: "+", label: "Happy Families" },
+  { end: 100, suffix: "%", label: "Natural Ingredients" },
+  { end: 8, suffix: "+", label: "Homemade Products" },
+  { end: 4, suffix: "", label: "Value Combo Packs" },
+  { end: 5, suffix: ".0 / 5", label: "Customer Rating" },
+];
+
+function AnimatedCounterCard({ end, suffix, label, className = "" }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const [val, setVal] = useState(0);
+
+  useEffect(() => {
+    if (!inView) return;
+    let frame = 0;
+    const totalFrames = 32;
+    const timer = setInterval(() => {
+      frame += 1;
+      const progress = Math.min(frame / totalFrames, 1);
+      setVal(Math.round(end * progress));
+      if (progress >= 1) clearInterval(timer);
+    }, 30);
+    return () => clearInterval(timer);
+  }, [inView, end]);
 
   return (
-    <main>
-      {/* ── HERO ── */}
-      <section
-        className="relative min-h-screen flex items-center overflow-hidden pt-16"
-        style={{
-          background: "linear-gradient(135deg, #6B3E2E 0%, #4A2518 40%, #3A1A10 100%)",
-        }}
+    <div
+      ref={ref}
+      className={`group rounded-[18px] p-5 sm:p-6 h-[126px] sm:h-[140px] flex flex-col items-center justify-center gap-1.5 text-center transition-all duration-300 hover:-translate-y-1.5 ${className}`}
+      style={{
+        backgroundColor: "#FAF6F0",
+        border: "1px solid #EAE4DC",
+        boxShadow: "0 6px 22px rgba(0, 0, 0, 0.03)",
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.borderColor = "#F47A20";
+        e.currentTarget.style.boxShadow = "0 14px 32px -8px rgba(244, 122, 32, 0.16)";
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.borderColor = "#EAE4DC";
+        e.currentTarget.style.boxShadow = "0 6px 22px rgba(0, 0, 0, 0.03)";
+      }}
+    >
+      <div
+        className="text-[28px] sm:text-[32px] font-extrabold leading-none transition-colors duration-300 group-hover:text-[#F47A20]"
+        style={{ color: "#111111" }}
       >
-        {/* Decorative blobs */}
-        <div
-          className="absolute top-[-100px] right-[-100px] w-[500px] h-[500px] rounded-full opacity-10 pointer-events-none"
-          style={{ backgroundColor: "#D4A373", filter: "blur(80px)" }}
-        />
-        <div
-          className="absolute bottom-[-80px] left-[-80px] w-[400px] h-[400px] rounded-full opacity-10 pointer-events-none"
-          style={{ backgroundColor: "#D4A373", filter: "blur(60px)" }}
-        />
-        {/* Dot grid */}
-        <div
-          className="absolute inset-0 opacity-5 pointer-events-none"
-          style={{
-            backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.5) 1px, transparent 1px)",
-            backgroundSize: "30px 30px",
-          }}
-        />
+        {val}
+        {suffix}
+      </div>
+      <div className="text-[13px] sm:text-[15px] font-semibold leading-snug" style={{ color: "#444444" }}>
+        {label}
+      </div>
+    </div>
+  );
+}
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32 relative z-10">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+const hasPicture = (item) =>
+  Boolean(item.image) || (Array.isArray(item.images) && item.images.length > 0);
 
-            {/* Left */}
-            <div>
-              <motion.div
-                custom={0}
-                initial="hidden"
-                animate="visible"
-                variants={fadeUp}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6 text-sm font-semibold"
-                style={{ backgroundColor: "rgba(212,163,115,0.2)", border: "1px solid rgba(212,163,115,0.4)", color: "#D4A373" }}
-              >
-                <HiSparkles className="w-4 h-4" />
-                Homemade · Traditional · Health-Focused
-              </motion.div>
+const Home = () => {
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [mobileHeroImg, setMobileHeroImg] = useState(0);
+  const [activeTab, setActiveTab] = useState("All Products");
 
-              <motion.h1
-                custom={1}
-                initial="hidden"
-                animate="visible"
-                variants={fadeUp}
-                className="font-black leading-tight text-white mb-4"
-                style={{ fontSize: "clamp(2.5rem, 6vw, 4rem)", fontFamily: "'Playfair Display', serif" }}
-              >
-                <span style={{ color: "#D4A373" }}>Sivakami's</span>{" "}
-                Iyarkai Suvai
-              </motion.h1>
+  useEffect(() => {
+    setMobileHeroImg(0);
+  }, [slideIdx]);
 
-              <motion.p
-                custom={2}
-                initial="hidden"
-                animate="visible"
-                variants={fadeUp}
-                className="text-lg leading-relaxed mb-8 max-w-lg"
-                style={{ color: "rgba(255,255,255,0.7)" }}
-              >
-                Where Tradition Meets Health. Homemade food products crafted with care, purity, and purpose — making healthy eating simple, tasty, and practical for the whole family.
-              </motion.p>
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 6500);
+    return () => clearInterval(timer);
+  }, []);
 
-              <motion.div
-                custom={3}
-                initial="hidden"
-                animate="visible"
-                variants={fadeUp}
-                className="flex flex-wrap gap-4"
-              >
-                <Link
-                  to="/products"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm transition-all duration-200 hover:scale-105 hover:shadow-lg"
-                  style={{ backgroundColor: "#D4A373", color: "#2C1A0E" }}
+  const currentSlide = HERO_SLIDES[slideIdx];
+  const picturedProducts = products.filter(hasPicture);
+  const picturedCombos = combos.filter(hasPicture);
+
+  const tabItems =
+    activeTab === "Combo Packs"
+      ? picturedCombos
+      : activeTab === "All Products"
+        ? picturedProducts.slice(0, 8)
+        : picturedProducts.filter((p) => p.category === activeTab);
+
+  const featuredPodisAndMasalas = picturedProducts.filter((p) =>
+    [1, 2, 4, 8].includes(p.id)
+  );
+
+  return (
+    <main className="bg-white">
+      {/* ── 1. FULL-WIDTH SLIDESHOW BANNER (Raji's Kitchen wide banner) ── */}
+      <section
+        className="relative w-full overflow-hidden border-b"
+        style={{ background: currentSlide.bg, borderColor: "#EAE4DC" }}
+      >
+        <div className="max-w-[1410px] mx-auto px-4 sm:px-14 lg:px-16 py-8 sm:py-10 lg:py-12 relative">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentSlide.id}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.4 }}
+              className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-center"
+            >
+              {/* Left Banner Copy */}
+              <div className="lg:col-span-5 text-center lg:text-left">
+                <span
+                  className="inline-block px-3.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-3.5"
+                  style={{ backgroundColor: "#E36613", color: "#FFFFFF" }}
                 >
-                  Shop Now
-                  <HiArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  to="/contact"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm transition-all duration-200 hover:scale-105"
+                  {currentSlide.eyebrow}
+                </span>
+
+                <h1
+                  className="font-bold leading-[1.18] mb-3.5"
                   style={{
-                    border: "2px solid rgba(212,163,115,0.5)",
-                    color: "#D4A373",
+                    fontSize: "clamp(1.85rem, 3.4vw, 2.85rem)",
+                    color: "#111111",
+                    fontFamily: "'Libre Baskerville', Georgia, serif",
                   }}
                 >
-                  Contact Us
-                </Link>
-                <a
-                  href={`https://wa.me/${WHATSAPP}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm transition-all duration-200 hover:scale-105"
-                  style={{ backgroundColor: "#25D366", color: "#fff" }}
-                >
-                  <FaWhatsapp className="w-5 h-5" />
-                  Order via WhatsApp
-                </a>
-              </motion.div>
+                  {currentSlide.title}
+                </h1>
 
-              {/* Stats */}
-              <motion.div
-                custom={4}
-                initial="hidden"
-                animate="visible"
-                variants={fadeUp}
-                className="flex items-center gap-8 mt-12 pt-8"
-                style={{ borderTop: "1px solid rgba(255,255,255,0.1)" }}
-              >
-                {[
-                  { num: "6+", label: "Homemade Products" },
-                  { num: "500+", label: "Happy Families" },
-                  { num: "100%", label: "Natural & Pure" },
-                ].map(({ num, label }) => (
-                  <div key={label}>
-                    <div className="text-2xl font-black" style={{ color: "#D4A373" }}>{num}</div>
-                    <div className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.5)" }}>{label}</div>
+                <p className="text-sm sm:text-[15px] leading-relaxed mb-6 max-w-lg mx-auto lg:mx-0" style={{ color: "#444444" }}>
+                  {currentSlide.subtitle}
+                </p>
+
+                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
+                  <Link
+                    to={currentSlide.ctaTo}
+                    className="inline-flex items-center gap-2 px-7 py-3 rounded-[30px] font-bold text-sm text-white transition-all duration-200 hover:opacity-90"
+                    style={{ backgroundColor: "#E36613" }}
+                  >
+                    {currentSlide.ctaLabel}
+                    <HiArrowRight className="w-4 h-4" />
+                  </Link>
+                  <Link
+                    to={currentSlide.secondaryTo}
+                    className="inline-flex items-center gap-2 px-7 py-3 rounded-[30px] font-bold text-sm bg-white transition-all duration-200 hover:bg-[#111111] hover:text-white"
+                    style={{ color: "#111111", border: "1px solid #111111" }}
+                  >
+                    {currentSlide.secondaryLabel}
+                  </Link>
+                </div>
+              </div>
+
+              {/* Right Wide 3-Panel Showcase on Desktop + Crisp Single Hero Card with Thumbnails on Mobile */}
+              <div className="lg:col-span-7">
+                {/* Desktop / Tablet 3-panel staggered showcase */}
+                <div className="hidden md:grid grid-cols-3 gap-4 items-center">
+                  {currentSlide.bannerImages.map((img, i) => (
+                    <div
+                      key={img.src}
+                      className={`rounded-[18px] bg-white p-2 border transition-all duration-300 ${
+                        i === 1
+                          ? "-translate-y-2 shadow-[0_20px_44px_-14px_rgba(227,102,19,0.25)]"
+                          : "shadow-sm"
+                      }`}
+                      style={{ borderColor: i === 1 ? "#F4C29F" : "#EAE4DC" }}
+                    >
+                      <img
+                        src={img.src}
+                        alt={img.alt}
+                        className="w-full aspect-[11/12] object-contain rounded-[12px]"
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                {/* Mobile Single Large Uncropped Card + Mini Thumbnails */}
+                <div className="md:hidden flex flex-col items-center">
+                  <div
+                    className="w-full max-w-[300px] rounded-[20px] bg-white p-2 border shadow-md"
+                    style={{ borderColor: "#EAE4DC" }}
+                  >
+                    <img
+                      src={currentSlide.bannerImages[mobileHeroImg]?.src || currentSlide.bannerImages[0].src}
+                      alt={currentSlide.bannerImages[mobileHeroImg]?.alt || currentSlide.title}
+                      className="w-full aspect-[11/12] object-contain rounded-[14px]"
+                    />
                   </div>
-                ))}
-              </motion.div>
-            </div>
+                  <div className="flex items-center justify-center gap-2 mt-3">
+                    {currentSlide.bannerImages.map((img, idx) => (
+                      <button
+                        key={img.src}
+                        type="button"
+                        onClick={() => setMobileHeroImg(idx)}
+                        aria-label={`View ${img.alt}`}
+                        className="p-1 rounded-xl bg-white transition-all cursor-pointer"
+                        style={{
+                          border: mobileHeroImg === idx ? "2px solid #E36613" : "1px solid #EAE4DC",
+                          opacity: mobileHeroImg === idx ? 1 : 0.65,
+                        }}
+                      >
+                        <img src={img.src} alt={img.alt} className="w-10 h-10 object-contain rounded-lg" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
 
-            {/* Right — decorative jar card */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.85, rotate: -3 }}
-              animate={{ opacity: 1, scale: 1, rotate: 0 }}
-              transition={{ duration: 0.8, ease: "easeOut", delay: 0.3 }}
-              className="hidden lg:flex items-center justify-center"
-            >
-              <div
-                className="relative w-full max-w-sm aspect-square rounded-3xl flex flex-col items-center justify-center gap-4 overflow-hidden"
+          {/* Left / Right Circular Slider Arrows */}
+          <button
+            type="button"
+            onClick={() => setSlideIdx((p) => (p - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
+            aria-label="Previous slide"
+            className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white items-center justify-center shadow-sm transition-colors hover:bg-[#111111] hover:text-white cursor-pointer"
+            style={{ border: "1px solid #EBEBEB", color: "#111111" }}
+          >
+            <HiChevronLeft className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setSlideIdx((p) => (p + 1) % HERO_SLIDES.length)}
+            aria-label="Next slide"
+            className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white items-center justify-center shadow-sm transition-colors hover:bg-[#111111] hover:text-white cursor-pointer"
+            style={{ border: "1px solid #EBEBEB", color: "#111111" }}
+          >
+            <HiChevronRight className="w-5 h-5" />
+          </button>
+
+          {/* Pagination Dots */}
+          <div className="flex items-center justify-center gap-2 mt-6">
+            {HERO_SLIDES.map((s, i) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setSlideIdx(i)}
+                aria-label={`Slide ${i + 1}`}
+                className="h-2 rounded-full transition-all duration-300 cursor-pointer"
                 style={{
-                  background: "linear-gradient(145deg, rgba(212,163,115,0.15), rgba(212,163,115,0.05))",
-                  border: "1px solid rgba(212,163,115,0.25)",
-                  backdropFilter: "blur(10px)",
+                  width: slideIdx === i ? "26px" : "8px",
+                  backgroundColor: slideIdx === i ? "#E36613" : "#CFC5B6",
                 }}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── 2. COLLECTION TAB SECTION ("Healthy Choices for Every Family") ── */}
+      <section className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 bg-white">
+        <div className="max-w-[1410px] mx-auto">
+          <div className="text-center mb-7">
+            <h2
+              className="font-bold m-0"
+              style={{
+                fontSize: "clamp(1.6rem, 3vw, 2.25rem)",
+                color: "#111111",
+                fontFamily: "'Libre Baskerville', Georgia, serif",
+              }}
+            >
+              Healthy Choices for Every Family
+            </h2>
+          </div>
+
+          {/* Raji's Kitchen Clean Bordered Pill Tabs */}
+          <div className="flex items-center justify-start sm:justify-center gap-2.5 sm:gap-3 overflow-x-auto scrollbar-hide pb-2 mb-7 sm:mb-8 snap-x">
+            {HOME_TABS.map((tab) => {
+              const isActive = activeTab === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setActiveTab(tab)}
+                  className="snap-start whitespace-nowrap px-5 sm:px-6 py-2 rounded-[30px] text-xs sm:text-sm font-bold transition-colors duration-200 cursor-pointer hover:bg-[#111111] hover:text-white"
+                  style={
+                    isActive
+                      ? { backgroundColor: "#111111", color: "#FFFFFF", border: "1px solid #111111" }
+                      : { backgroundColor: "#FFFFFF", color: "#111111", border: "1px solid #EBEBEB" }
+                  }
+                >
+                  {tab}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 2-col mobile / 4-col desktop grid */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+            {tabItems.map((item, i) => (
+              <ProductCard key={item.id} product={item} index={i} />
+            ))}
+          </div>
+
+          <div className="text-center mt-8">
+            <Link
+              to={activeTab === "Combo Packs" ? "/combos" : "/products"}
+              className="inline-flex items-center gap-2 px-8 py-3 rounded-[30px] font-bold text-sm text-white transition-all duration-200 hover:bg-[#111111]"
+              style={{ backgroundColor: "#E36613" }}
+            >
+              {activeTab === "Combo Packs" ? "View All Combo Packs" : "View All Products"}
+              <HiArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 3. "The Sivakami's Experience" (Vertical Story Strip matching Raji's Kitchen) ── */}
+      <section className="py-10 sm:py-12 px-4 sm:px-6 lg:px-8 bg-white">
+        <div className="max-w-[1410px] mx-auto">
+          <div className="text-center mb-8">
+            <h2
+              className="font-bold m-0"
+              style={{
+                fontSize: "clamp(1.6rem, 3vw, 2.25rem)",
+                color: "#111111",
+                fontFamily: "'Libre Baskerville', Georgia, serif",
+              }}
+            >
+              The Sivakami&apos;s Experience
+            </h2>
+          </div>
+
+          <div className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide gap-3.5 pb-2 lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible">
+            {EXPERIENCE_REELS.map((reel) => (
+              <Link
+                key={reel.title}
+                to={reel.to}
+                className="group min-w-[66%] sm:min-w-[40%] lg:min-w-0 snap-start flex flex-col rounded-[16px] overflow-hidden border bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
+                style={{ borderColor: "#EBEBEB" }}
               >
-                <motion.div
-                  animate={{ y: [0, -12, 0] }}
-                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                  className="absolute inset-0"
+                <div
+                  className="aspect-[4/4.5] w-full overflow-hidden flex items-center justify-center p-1.5"
+                  style={{ backgroundColor: "#FAF6F0" }}
                 >
                   <img
-                    src="/images/multiseed-hero.jpeg"
-                    alt="Sivakami's Iyarkai Suvai products"
-                    className="w-full h-full object-cover"
+                    src={reel.image}
+                    alt={reel.title}
+                    className="w-full h-full object-contain rounded-[10px] transition-transform duration-500 group-hover:scale-[1.03]"
+                    loading="lazy"
                   />
-                </motion.div>
-                <div
-                  className="absolute inset-x-0 bottom-0 h-28"
-                  style={{ background: "linear-gradient(to top, rgba(44,26,14,0.9), transparent)" }}
-                />
-                <div className="text-center relative z-10 mt-auto pb-4">
-                  <div className="text-xl font-black text-white">Freshly Homemade</div>
-                  <div className="text-sm mt-1" style={{ color: "#D4A373" }}>Where Tradition Meets Health</div>
                 </div>
-                {/* Floating badges */}
-                <motion.div
-                  animate={{ y: [0, -5, 0] }}
-                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-                  className="absolute top-6 right-6 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
-                  style={{ backgroundColor: "#D4A373", color: "#2C1A0E" }}
-                >
-                  <HiSparkles className="w-3 h-3" /> No Preservatives
-                </motion.div>
-                <motion.div
-                  animate={{ y: [0, -5, 0] }}
-                  transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                  className="absolute bottom-10 left-6 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
-                  style={{ backgroundColor: "rgba(255,255,255,0.15)", color: "#fff", border: "1px solid rgba(255,255,255,0.2)" }}
-                >
-                  🌿 Pure Ingredients
-                </motion.div>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-
-        {/* Wave divider */}
-        <div className="absolute bottom-0 left-0 right-0">
-          <svg viewBox="0 0 1440 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M0 80L1440 80L1440 30C1200 70 960 10 720 40C480 70 240 10 0 30L0 80Z" fill="#F5E9DC" />
-          </svg>
-        </div>
-      </section>
-
-      {/* ── ABOUT PREVIEW ── */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: "#F5E9DC" }}>
-        <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            {/* Illustration side */}
-            <motion.div
-              initial={{ opacity: 0, x: -40 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7 }}
-              className="relative"
-            >
-              <div
-                className="rounded-3xl flex flex-col items-center justify-center gap-4 min-h-[320px] relative overflow-hidden"
-                style={{
-                  background: "linear-gradient(135deg, #6B3E2E, #8B5E52)",
-                }}
-              >
-                <img
-                  src="/images/group-products.jpeg"
-                  alt="Sivakami's Iyarkai Suvai product range"
-                  className="w-full h-full object-cover absolute inset-0"
-                />
-                <div
-                  className="absolute inset-0"
-                  style={{ background: "linear-gradient(to top, rgba(44,26,14,0.85) 0%, rgba(44,26,14,0.2) 60%, transparent 100%)" }}
-                />
-                <div className="relative z-10 text-center mt-auto pb-8 px-6">
-                  <div className="text-2xl font-black text-white font-playfair">Pure. Natural. Homemade.</div>
-                  <div className="text-sm mt-2" style={{ color: "#D4A373" }}>Where Tradition Meets Health</div>
-                </div>
-                <div
-                  className="absolute -bottom-10 -right-10 w-40 h-40 rounded-full opacity-20"
-                  style={{ backgroundColor: "#D4A373" }}
-                />
-              </div>
-            </motion.div>
-
-            {/* Text side */}
-            <motion.div
-              initial={{ opacity: 0, x: 40 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7 }}
-            >
-              <div className="flex items-center gap-3 mb-4">
-                <div className="h-px w-8" style={{ backgroundColor: "#D4A373" }} />
-                <span className="text-xs font-bold tracking-widest uppercase" style={{ color: "#6B3E2E" }}>
-                  Our Story
-                </span>
-              </div>
-              <h2
-                className="font-black mb-4 leading-tight"
-                style={{ fontSize: "clamp(2rem, 4vw, 3rem)", color: "#2C1A0E", fontFamily: "'Playfair Display', serif" }}
-              >
-                Healthy Eating, Made Simple
-              </h2>
-              <p className="text-base leading-relaxed mb-4" style={{ color: "#6B5040" }}>
-                In today's fast-paced lifestyle, where both parents are working and time is limited, providing healthy food — especially for children — has become a real challenge.
-              </p>
-              <p className="text-base leading-relaxed mb-8" style={{ color: "#6B5040" }}>
-                Sivakami's Iyarkai Suvai products are thoughtfully created to blend nutrition effortlessly into everyday meals, so children and adults can enjoy wholesome ingredients without any resistance.
-              </p>
-              <Link
-                to="/about"
-                className="inline-flex items-center gap-2 font-bold text-sm transition-all duration-200 hover:gap-3"
-                style={{ color: "#6B3E2E" }}
-              >
-                Read Our Story <HiArrowRight className="w-4 h-4" />
-              </Link>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── FEATURED PRODUCTS ── */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: "#EDD9C0" }}>
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-14"
-          >
-            <div className="flex items-center justify-center gap-3 mb-4">
-              <div className="h-px w-8" style={{ backgroundColor: "#D4A373" }} />
-              <span className="text-xs font-bold tracking-widest uppercase" style={{ color: "#6B3E2E" }}>
-                Our Products
-              </span>
-              <div className="h-px w-8" style={{ backgroundColor: "#D4A373" }} />
-            </div>
-            <h2
-              className="font-black leading-tight mb-3"
-              style={{ fontSize: "clamp(2rem, 4vw, 3rem)", color: "#2C1A0E", fontFamily: "'Playfair Display', serif" }}
-            >
-              Our Featured Products
-            </h2>
-            <p className="text-base max-w-xl mx-auto" style={{ color: "#6B5040" }}>
-              Prepared in small batches with carefully chosen natural ingredients — nutrition you can taste and trust.
-            </p>
-          </motion.div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featuredProducts.map((product, i) => (
-              <ProductCard key={product.id} product={product} index={i} />
-            ))}
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.4 }}
-            className="text-center mt-12"
-          >
-            <Link
-              to="/products"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl font-bold transition-all duration-200 hover:scale-105 hover:shadow-lg"
-              style={{ backgroundColor: "#6B3E2E", color: "#F5E9DC" }}
-            >
-              View All Products
-              <HiArrowRight className="w-5 h-5" />
-            </Link>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── WHY CHOOSE US ── */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: "#F5E9DC" }}>
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-14"
-          >
-            <div className="flex items-center justify-center gap-3 mb-4">
-              <div className="h-px w-8" style={{ backgroundColor: "#D4A373" }} />
-              <span className="text-xs font-bold tracking-widest uppercase" style={{ color: "#6B3E2E" }}>
-                Why Us
-              </span>
-              <div className="h-px w-8" style={{ backgroundColor: "#D4A373" }} />
-            </div>
-            <h2
-              className="font-black leading-tight"
-              style={{ fontSize: "clamp(2rem, 4vw, 3rem)", color: "#2C1A0E", fontFamily: "'Playfair Display', serif" }}
-            >
-              What Makes Us Special
-            </h2>
-          </motion.div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {whyItems.map((item, i) => (
-              <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                className="flex flex-col items-center text-center p-6 rounded-2xl"
-                style={{
-                  backgroundColor: "#fff",
-                  boxShadow: "0 4px 20px rgba(107,62,46,0.08)",
-                  border: "1px solid rgba(212,163,115,0.2)",
-                }}
-              >
-                <div
-                  className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4"
-                  style={{ backgroundColor: "#F5E9DC", color: "#6B3E2E" }}
-                >
-                  {item.icon}
-                </div>
-                <h3 className="font-bold mb-2" style={{ color: "#2C1A0E" }}>{item.title}</h3>
-                <p className="text-sm leading-relaxed" style={{ color: "#6B5040" }}>{item.desc}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── CTA BANNER ── */}
-      <section
-        className="py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden"
-        style={{ background: "linear-gradient(135deg, #6B3E2E 0%, #4A2518 100%)" }}
-      >
-        <div
-          className="absolute inset-0 opacity-5 pointer-events-none"
-          style={{
-            backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.5) 1px, transparent 1px)",
-            backgroundSize: "28px 28px",
-          }}
-        />
-        <div className="max-w-3xl mx-auto text-center relative z-10">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6" style={{ backgroundColor: "rgba(212,163,115,0.2)", border: "1px solid rgba(212,163,115,0.3)" }}>
-              <HiSparkles className="w-8 h-8" style={{ color: "#D4A373" }} />
-            </div>
-            <h2
-              className="font-black text-white mb-4 leading-tight"
-              style={{ fontSize: "clamp(1.8rem, 4vw, 2.8rem)", fontFamily: "'Playfair Display', serif" }}
-            >
-              Ready to Bring Tradition to Your Table?
-            </h2>
-            <p className="text-lg mb-8" style={{ color: "rgba(255,255,255,0.7)" }}>
-              Order today and get freshly prepared products delivered to your doorstep. We reply within minutes on WhatsApp!
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-4">
-              <Link
-                to="/products"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl font-bold text-sm transition-all duration-200 hover:scale-105"
-                style={{ backgroundColor: "#D4A373", color: "#2C1A0E" }}
-              >
-                Explore Products
-              </Link>
-              <a
-                href={`https://wa.me/${WHATSAPP}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl font-bold text-sm transition-all duration-200 hover:scale-105"
-                style={{ backgroundColor: "#25D366", color: "#fff" }}
-              >
-                <FaWhatsapp className="w-5 h-5" />
-                Order on WhatsApp
-              </a>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── REVIEWS PREVIEW ── */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: "#F5E9DC" }}>
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-14"
-          >
-            <div className="flex items-center justify-center gap-3 mb-4">
-              <div className="h-px w-8" style={{ backgroundColor: "#D4A373" }} />
-              <span className="text-xs font-bold tracking-widest uppercase" style={{ color: "#6B3E2E" }}>
-                Testimonials
-              </span>
-              <div className="h-px w-8" style={{ backgroundColor: "#D4A373" }} />
-            </div>
-            <h2 className="font-black leading-tight" style={{ fontSize: "clamp(2rem, 4vw, 3rem)", color: "#2C1A0E", fontFamily: "'Playfair Display', serif" }}>
-              What Our Customers Say
-            </h2>
-            <div className="flex items-center justify-center gap-1 mt-3">
-              {[...Array(5)].map((_, i) => (
-                <FaStar key={i} className="w-5 h-5" style={{ color: "#D4A373" }} />
-              ))}
-              <span className="ml-2 text-sm font-semibold" style={{ color: "#6B3E2E" }}>5.0 · 500+ Happy Families</span>
-            </div>
-          </motion.div>
-
-          <div className="grid sm:grid-cols-3 gap-6">
-            {[
-              { name: "Priya L.", location: "Chennai", text: "The Idli Podi is absolutely divine! Reminds me of my grandmother's recipe.", avatar: "P" },
-              { name: "Karthik R.", location: "Coimbatore", text: "Both the Gun Powder and Multi Seed Podi are exceptional quality!", avatar: "K" },
-              { name: "Meenakshi S.", location: "Madurai", text: "The Curry Leaf Podi fragrance is heavenly. So authentic!", avatar: "M" },
-            ].map((r, i) => (
-              <motion.div
-                key={r.name}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="p-6 rounded-2xl"
-                style={{ backgroundColor: "#fff", boxShadow: "0 4px 20px rgba(107,62,46,0.08)", border: "1px solid rgba(212,163,115,0.2)" }}
-              >
-                <div className="flex gap-1 mb-3">
-                  {[...Array(5)].map((_, j) => <FaStar key={j} className="w-4 h-4" style={{ color: "#D4A373" }} />)}
-                </div>
-                <p className="text-sm italic mb-4" style={{ color: "#4A3B2E" }}>&ldquo;{r.text}&rdquo;</p>
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm" style={{ backgroundColor: "#6B3E2E" }}>{r.avatar}</div>
-                  <div>
-                    <div className="font-semibold text-sm" style={{ color: "#2C1A0E" }}>{r.name}</div>
-                    <div className="text-xs" style={{ color: "#9CA3AF" }}>{r.location}</div>
+                <div className="p-3 text-center border-t" style={{ borderColor: "#EBEBEB" }}>
+                  <div className="text-[11px] font-extrabold mb-0.5" style={{ color: "#E36613" }}>
+                    {reel.tag}
+                  </div>
+                  <div
+                    className="text-xs sm:text-sm font-bold leading-snug group-hover:text-[#E36613] transition-colors"
+                    style={{ color: "#111111", fontFamily: "'Libre Baskerville', Georgia, serif" }}
+                  >
+                    {reel.title}
                   </div>
                 </div>
-              </motion.div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── 4. "Why Families Trust Sivakami's" (5-col Icon Cards) ── */}
+      <section className="py-10 sm:py-12 px-4 sm:px-6 lg:px-8 bg-white">
+        <div className="max-w-[1410px] mx-auto">
+          <div className="text-center mb-8">
+            <h2
+              className="font-bold m-0"
+              style={{
+                fontSize: "clamp(1.6rem, 3vw, 2.25rem)",
+                color: "#111111",
+                fontFamily: "'Libre Baskerville', Georgia, serif",
+              }}
+            >
+              Why Families Trust Sivakami&apos;s
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+            {TRUST_CARDS.map((card, i) => (
+              <div
+                key={card.title}
+                className={`group rounded-[18px] p-4 sm:p-6 flex flex-col items-center text-center transition-all duration-300 hover:-translate-y-1.5 ${
+                  i === TRUST_CARDS.length - 1 ? "col-span-2 sm:col-span-1" : ""
+                }`}
+                style={{
+                  backgroundColor: "#FAF6F0",
+                  border: "1px solid #EAE4DC",
+                }}
+              >
+                <div
+                  className="w-12 h-12 rounded-full bg-white flex items-center justify-center mb-3.5 transition-transform duration-300 group-hover:scale-110"
+                  style={{ color: "#E36613" }}
+                >
+                  {card.icon}
+                </div>
+                <h3
+                  className="font-bold text-sm sm:text-base mb-1.5"
+                  style={{ color: "#111111", fontFamily: "'Libre Baskerville', Georgia, serif" }}
+                >
+                  {card.title}
+                </h3>
+                <p className="text-xs sm:text-[13px] leading-relaxed m-0" style={{ color: "#555555" }}>
+                  {card.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── 5. CURATED COMBO PACKS CAROUSEL ── */}
+      <section className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 bg-white">
+        <div className="max-w-[1410px] mx-auto">
+          <div className="text-center mb-8">
+            <h2
+              className="font-bold m-0 mb-2"
+              style={{
+                fontSize: "clamp(1.6rem, 3vw, 2.25rem)",
+                color: "#111111",
+                fontFamily: "'Libre Baskerville', Georgia, serif",
+              }}
+            >
+              Value Combo Packs for Every Family
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+            {picturedCombos.map((combo, i) => (
+              <ProductCard key={combo.id} product={combo} index={i} />
             ))}
           </div>
 
-          <div className="text-center mt-10">
+          <div className="text-center mt-8">
+            <Link
+              to="/combos"
+              className="inline-flex items-center gap-2 px-8 py-3 rounded-[30px] font-bold text-sm text-white transition-all duration-200 hover:bg-[#111111]"
+              style={{ backgroundColor: "#E36613" }}
+            >
+              View All Combos <HiArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 6. TRADITIONAL PODIS & MASALAS CAROUSEL ── */}
+      <section className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 bg-white">
+        <div className="max-w-[1410px] mx-auto">
+          <div className="text-center mb-8">
+            <h2
+              className="font-bold m-0 mb-2"
+              style={{
+                fontSize: "clamp(1.6rem, 3vw, 2.25rem)",
+                color: "#111111",
+                fontFamily: "'Libre Baskerville', Georgia, serif",
+              }}
+            >
+              Traditional Podis &amp; Cooking Masalas
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+            {featuredPodisAndMasalas.map((item, i) => (
+              <ProductCard key={item.id} product={item} index={i} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── 7. 5-COLUMN ANIMATED COUNTERS (Raji's Kitchen counter grid) ── */}
+      <section className="py-8 px-4 sm:px-6 lg:px-8 bg-white">
+        <div className="max-w-[1410px] mx-auto">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5">
+            {COUNTERS.map((c, i) => (
+              <AnimatedCounterCard
+                key={c.label}
+                {...c}
+                className={i === COUNTERS.length - 1 ? "col-span-2 sm:col-span-1" : ""}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── 8. CUSTOMER REVIEWS ── */}
+      <section className="py-12 px-4 sm:px-6 lg:px-8 bg-white">
+        <div className="max-w-[1410px] mx-auto">
+          <div className="text-center mb-8">
+            <h2
+              className="font-bold mb-2"
+              style={{
+                fontSize: "clamp(1.6rem, 3vw, 2.25rem)",
+                color: "#111111",
+                fontFamily: "'Libre Baskerville', Georgia, serif",
+              }}
+            >
+              What Our Customers Say
+            </h2>
+            <div className="flex items-center justify-center gap-1">
+              {[...Array(5)].map((_, i) => (
+                <FaStar key={i} className="w-4 h-4" style={{ color: "#FFA534" }} />
+              ))}
+              <span className="ml-2 text-sm font-bold" style={{ color: "#111111" }}>
+                5.0 · 500+ Happy Families
+              </span>
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {reviews.slice(0, 3).map((r, i) => (
+              <ReviewCard key={r.id} review={r} index={i} />
+            ))}
+          </div>
+
+          <div className="text-center mt-8">
             <Link
               to="/reviews"
-              className="inline-flex items-center gap-2 font-bold text-sm transition-all hover:gap-3"
-              style={{ color: "#6B3E2E" }}
+              className="inline-flex items-center gap-2 px-7 py-3 rounded-[30px] font-bold text-sm transition-all hover:bg-[#111111] hover:text-white"
+              style={{ color: "#111111", border: "1px solid #111111" }}
             >
               Read All Reviews <HiArrowRight className="w-4 h-4" />
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 9. BOTTOM 4-COLUMN ASSURANCE BAR (Raji's Kitchen pre-footer bar) ── */}
+      <section className="py-10 px-4 sm:px-6 lg:px-8 bg-white border-t" style={{ borderColor: "#EBEBEB" }}>
+        <div className="max-w-[1410px] mx-auto">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              {
+                icon: <GiWheat className="w-6 h-6" />,
+                title: "Natural Ingredients",
+                desc: "Hand-picked pure grains, pulses & spices",
+              },
+              {
+                icon: <HiTruck className="w-6 h-6" />,
+                title: "Fresh Batch Dispatch",
+                desc: "Prepared fresh and packed hygienically",
+              },
+              {
+                icon: <HiShieldCheck className="w-6 h-6" />,
+                title: "Zero Preservatives",
+                desc: "No artificial colours or additives",
+              },
+              {
+                icon: <HiChatAlt2 className="w-6 h-6" />,
+                title: "Customer Care",
+                desc: "Instant WhatsApp help · +91 98409 29841",
+              },
+            ].map((item) => (
+              <div key={item.title} className="flex items-start gap-3.5">
+                <div
+                  className="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0"
+                  style={{ backgroundColor: "#FAF6F0", color: "#E36613", border: "1px solid #EBEBEB" }}
+                >
+                  {item.icon}
+                </div>
+                <div>
+                  <h3
+                    className="font-bold text-sm mb-0.5"
+                    style={{ color: "#111111", fontFamily: "'Libre Baskerville', Georgia, serif" }}
+                  >
+                    {item.title}
+                  </h3>
+                  <p className="text-xs m-0 leading-relaxed" style={{ color: "#666666" }}>
+                    {item.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>

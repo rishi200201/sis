@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { FaStar, FaQuoteLeft } from "react-icons/fa";
+import { FaStar, FaQuoteLeft, FaWhatsapp } from "react-icons/fa";
 import ReviewCard from "../components/ReviewCard";
 import { reviews } from "../data/reviews";
 
@@ -7,51 +7,51 @@ const Reviews = () => {
   const avgRating = (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1);
 
   return (
-    <main className="pt-16" style={{ backgroundColor: "#F5E9DC" }}>
-
-      {/* ── Hero ── */}
+    <main className="bg-white">
+      {/* ── Editorial Hero (#FAF6F0) ── */}
       <section
-        className="relative py-24 px-4 sm:px-6 lg:px-8 overflow-hidden"
-        style={{ background: "linear-gradient(135deg, #6B3E2E 0%, #4A2518 100%)" }}
+        className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 text-center"
+        style={{ backgroundColor: "#FAF6F0", borderBottom: "1px solid #EAE4DC" }}
       >
-        <div
-          className="absolute inset-0 opacity-5 pointer-events-none"
-          style={{
-            backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.5) 1px, transparent 1px)",
-            backgroundSize: "30px 30px",
-          }}
-        />
-        <div className="max-w-4xl mx-auto text-center relative z-10">
+        <div className="max-w-3xl mx-auto">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
+            transition={{ duration: 0.5 }}
           >
-            <div className="w-20 h-20 rounded-3xl flex items-center justify-center mx-auto mb-6" style={{ backgroundColor: "rgba(212,163,115,0.2)", border: "1px solid rgba(212,163,115,0.3)" }}>
-              <FaStar className="w-10 h-10" style={{ color: "#D4A373" }} />
-            </div>
+            <span
+              className="inline-block px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-3"
+              style={{ backgroundColor: "#F9F1DF", color: "#E36613", border: "1px solid #EADBC0" }}
+            >
+              Verified Feedback
+            </span>
             <h1
-              className="font-black text-white mb-4 leading-tight"
-              style={{ fontSize: "clamp(2.5rem, 6vw, 4rem)", fontFamily: "'Playfair Display', serif" }}
+              className="font-bold mb-3 leading-tight"
+              style={{
+                fontSize: "clamp(2rem, 4.5vw, 3.1rem)",
+                color: "#111111",
+                fontFamily: "'Libre Baskerville', Georgia, serif",
+              }}
             >
               Customer Reviews
             </h1>
-            <p className="text-lg mb-6" style={{ color: "rgba(255,255,255,0.7)" }}>
-              Real stories from real families who love our homemade podis.
+            <p className="text-base mb-6" style={{ color: "#444444" }}>
+              Real stories from families who love our homemade podis and health mixes.
             </p>
-            {/* Rating summary */}
+
+            {/* Rating Summary Pill */}
             <div
-              className="inline-flex items-center gap-3 px-6 py-3 rounded-2xl"
-              style={{ backgroundColor: "rgba(212,163,115,0.2)", border: "1px solid rgba(212,163,115,0.3)" }}
+              className="inline-flex items-center gap-3 px-6 py-3 rounded-2xl bg-white"
+              style={{ border: "1px solid #EAE4DC", boxShadow: "0 4px 16px rgba(0,0,0,0.04)" }}
             >
-              <div className="text-4xl font-black text-white">{avgRating}</div>
+              <div className="text-3xl font-extrabold" style={{ color: "#111111" }}>{avgRating}</div>
               <div className="text-left">
                 <div className="flex gap-0.5">
                   {[...Array(5)].map((_, i) => (
-                    <FaStar key={i} className="w-4 h-4" style={{ color: "#D4A373" }} />
+                    <FaStar key={i} className="w-4 h-4" style={{ color: "#FFA534" }} />
                   ))}
                 </div>
-                <div className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.6)" }}>
+                <div className="text-xs font-semibold mt-0.5" style={{ color: "#666666" }}>
                   {reviews.length} verified reviews
                 </div>
               </div>
@@ -61,8 +61,8 @@ const Reviews = () => {
       </section>
 
       {/* ── Reviews Grid ── */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
+      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-white">
+        <div className="max-w-[1400px] mx-auto">
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {reviews.map((review, i) => (
               <ReviewCard key={review.id} review={review} index={i} />
@@ -71,36 +71,38 @@ const Reviews = () => {
         </div>
       </section>
 
-      {/* ── Leave a review CTA ── */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: "#EDD9C0" }}>
+      {/* ── Leave a review CTA (#FAF6F0) ── */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: "#FAF6F0", borderTop: "1px solid #EAE4DC" }}>
         <div className="max-w-2xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+          <div
+            className="w-14 h-14 rounded-full bg-white flex items-center justify-center mx-auto mb-4 shadow-sm"
+            style={{ border: "1px solid #EAE4DC" }}
           >
-            <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ backgroundColor: "rgba(107,62,46,0.1)" }}>
-              <FaQuoteLeft className="w-7 h-7" style={{ color: "#6B3E2E" }} />
-            </div>
-            <h2
-              className="font-black mb-3"
-              style={{ fontSize: "clamp(1.8rem, 3vw, 2.5rem)", color: "#2C1A0E", fontFamily: "'Playfair Display', serif" }}
-            >
-              Loved Our Podis?
-            </h2>
-            <p className="text-base leading-relaxed mb-8" style={{ color: "#6B5040" }}>
-              Share your experience with us on WhatsApp and let us know which podi is your favourite!
-            </p>
-            <a
-              href="https://wa.me/919840929841?text=Hi%20Sivakami!%20I'd%20like%20to%20share%20my%20feedback%20about%20your%20podis."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl font-bold transition-all duration-200 hover:scale-105"
-              style={{ backgroundColor: "#6B3E2E", color: "#F5E9DC" }}
-            >
-              Share Your Feedback
-            </a>
-          </motion.div>
+            <FaQuoteLeft className="w-6 h-6" style={{ color: "#E36613" }} />
+          </div>
+          <h2
+            className="font-bold mb-3"
+            style={{
+              fontSize: "clamp(1.65rem, 3vw, 2.25rem)",
+              color: "#111111",
+              fontFamily: "'Libre Baskerville', Georgia, serif",
+            }}
+          >
+            Loved Our Podis &amp; Mixes?
+          </h2>
+          <p className="text-base leading-relaxed mb-7" style={{ color: "#555555" }}>
+            Share your experience with us on WhatsApp and let us know which pack is your family&apos;s favourite!
+          </p>
+          <a
+            href="https://wa.me/919840929841?text=Hi%20Sivakami!%20I'd%20like%20to%20share%20my%20feedback%20about%20your%20products."
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full font-bold text-sm text-white transition-all duration-200 hover:scale-105"
+            style={{ backgroundColor: "#25D366" }}
+          >
+            <FaWhatsapp className="w-5 h-5" />
+            Share Your Feedback
+          </a>
         </div>
       </section>
     </main>

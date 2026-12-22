@@ -35,36 +35,35 @@ const timeline = [
 
 const About = () => {
   return (
-    <main className="pt-16" style={{ backgroundColor: "#F5E9DC" }}>
-
-      {/* ── Hero ── */}
+    <main className="bg-white">
+      {/* ── Editorial Hero (#FAF6F0) ── */}
       <section
-        className="relative py-24 px-4 sm:px-6 lg:px-8 overflow-hidden"
-        style={{ background: "linear-gradient(135deg, #6B3E2E 0%, #4A2518 100%)" }}
+        className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 text-center"
+        style={{ backgroundColor: "#FAF6F0", borderBottom: "1px solid #EAE4DC" }}
       >
-        <div
-          className="absolute inset-0 opacity-5 pointer-events-none"
-          style={{
-            backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.5) 1px, transparent 1px)",
-            backgroundSize: "30px 30px",
-          }}
-        />
-        <div className="max-w-4xl mx-auto text-center relative z-10">
+        <div className="max-w-3xl mx-auto">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
+            transition={{ duration: 0.5 }}
           >
-            <div className="w-20 h-20 rounded-3xl flex items-center justify-center mx-auto mb-6" style={{ backgroundColor: "rgba(212,163,115,0.2)", border: "1px solid rgba(212,163,115,0.3)" }}>
-              <GiMasonJar className="w-10 h-10" style={{ color: "#D4A373" }} />
-            </div>
+            <span
+              className="inline-block px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-3"
+              style={{ backgroundColor: "#F9F1DF", color: "#E36613", border: "1px solid #EADBC0" }}
+            >
+              Our Heritage
+            </span>
             <h1
-              className="font-black text-white mb-4 leading-tight"
-              style={{ fontSize: "clamp(2.5rem, 6vw, 4rem)", fontFamily: "'Playfair Display', serif" }}
+              className="font-bold mb-3 leading-tight"
+              style={{
+                fontSize: "clamp(2rem, 4.5vw, 3.1rem)",
+                color: "#111111",
+                fontFamily: "'Libre Baskerville', Georgia, serif",
+              }}
             >
               Our Story
             </h1>
-            <p className="text-lg max-w-2xl mx-auto" style={{ color: "rgba(255,255,255,0.7)" }}>
+            <p className="text-base max-w-2xl mx-auto m-0" style={{ color: "#444444" }}>
               Born from a real family need. Crafted with love. Delivered fresh to your home.
             </p>
           </motion.div>
@@ -72,106 +71,119 @@ const About = () => {
       </section>
 
       {/* ── Story Section ── */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
+      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-white">
+        <div className="max-w-[1400px] mx-auto">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
             <motion.div
-              initial={{ opacity: 0, x: -40 }}
+              initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.7 }}
+              transition={{ duration: 0.6 }}
             >
-              <div className="flex items-center gap-3 mb-4">
-                <div className="h-px w-8" style={{ backgroundColor: "#D4A373" }} />
-                <span className="text-xs font-bold tracking-widest uppercase" style={{ color: "#6B3E2E" }}>Who We Are</span>
-              </div>
+              <span className="text-xs font-extrabold tracking-widest uppercase" style={{ color: "#E36613" }}>
+                Who We Are
+              </span>
               <h2
-                className="font-black mb-6 leading-tight"
-                style={{ fontSize: "clamp(2rem, 4vw, 3rem)", color: "#2C1A0E", fontFamily: "'Playfair Display', serif" }}
+                className="font-bold mt-2 mb-5 leading-tight"
+                style={{
+                  fontSize: "clamp(1.75rem, 3.5vw, 2.5rem)",
+                  color: "#111111",
+                  fontFamily: "'Libre Baskerville', Georgia, serif",
+                }}
               >
                 Tradition on a Plate
               </h2>
-              <div className="space-y-4 text-base leading-relaxed" style={{ color: "#6B5040" }}>
+              <div className="space-y-4 text-base leading-relaxed" style={{ color: "#444444" }}>
                 <p>
-                  Sivakami's Iyarkai Suvai — which means “Nature's Taste” in Tamil — was born from a real, everyday experience.
+                  Sivakami&apos;s Iyarkai Suvai — which means &ldquo;Nature&apos;s Taste&rdquo; in Tamil — was born from a real, everyday experience.
                 </p>
                 <p>
                   Like many modern families, we found it difficult to balance work, home, and the responsibility of giving our children nutritious food. Limited time made daily preparation of healthy meals challenging. At the same time, convincing children to eat healthy was never easy.
                 </p>
                 <p>
-                  This led us to create food products that could blend nutrition effortlessly into everyday meals — so children and adults could consume healthy ingredients without resistance. Our aim is to help families include wholesome nutrition naturally in their daily lives. Every product reflects care, tradition, and conscious living.
+                  This led us to create food products that could blend nutrition effortlessly into everyday meals — so children and adults could consume healthy ingredients without resistance. Our aim is to help families include wholesome nutrition naturally in their daily lives.
                 </p>
               </div>
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, x: 40 }}
+              initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.7 }}
-              className="relative"
+              transition={{ duration: 0.6 }}
             >
               <div
-                className="rounded-3xl p-10 text-center relative overflow-hidden min-h-[380px] flex flex-col items-center justify-center"
-                style={{ background: "linear-gradient(145deg, #6B3E2E, #8B5E52)" }}
+                className="rounded-[20px] p-8 sm:p-10 text-center relative overflow-hidden min-h-[340px] flex flex-col items-center justify-center"
+                style={{ backgroundColor: "#F9F1DF", border: "1px solid #EAE4DC" }}
               >
-                <div className="text-7xl mb-6">🌶️🍃🫙</div>
+                <div className="w-24 h-24 rounded-2xl bg-white p-2 shadow-sm border mb-6 flex items-center justify-center" style={{ borderColor: "#EAE4DC" }}>
+                  <img
+                    src="/images/logo-full.jpeg"
+                    alt="Sivakami's Iyarkai Suvai"
+                    className="w-full h-full object-contain"
+                  />
+                </div>
                 <p
-                  className="text-2xl font-black text-white leading-tight"
-                  style={{ fontFamily: "'Playfair Display', serif" }}
+                  className="text-2xl font-bold leading-snug"
+                  style={{ color: "#111111", fontFamily: "'Libre Baskerville', Georgia, serif" }}
                 >
                   &ldquo;Our products help<br />families eat well,<br />every single day.&rdquo;
                 </p>
-                <p className="text-sm mt-4" style={{ color: "rgba(212,163,115,0.8)" }}>— Sivakami's Iyarkai Suvai</p>
-                <div className="absolute -bottom-12 -right-12 w-48 h-48 rounded-full opacity-10" style={{ backgroundColor: "#D4A373" }} />
+                <p className="text-sm font-bold mt-4" style={{ color: "#E36613" }}>
+                  — Sivakami&apos;s Iyarkai Suvai
+                </p>
               </div>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* ── Timeline ── */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: "#EDD9C0" }}>
+      {/* ── Timeline (#FAF6F0) ── */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: "#FAF6F0", borderTop: "1px solid #EAE4DC" }}>
         <div className="max-w-4xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
+          <div className="text-center mb-12">
             <h2
-              className="font-black leading-tight"
-              style={{ fontSize: "clamp(2rem, 4vw, 3rem)", color: "#2C1A0E", fontFamily: "'Playfair Display', serif" }}
+              className="font-bold leading-tight"
+              style={{
+                fontSize: "clamp(1.75rem, 3.2vw, 2.5rem)",
+                color: "#111111",
+                fontFamily: "'Libre Baskerville', Georgia, serif",
+              }}
             >
               How It All Began
             </h2>
-          </motion.div>
+          </div>
 
           <div className="relative">
-            <div className="absolute left-6 top-0 bottom-0 w-0.5" style={{ backgroundColor: "rgba(107,62,46,0.2)" }} />
-            <div className="space-y-10">
+            <div className="absolute left-6 top-0 bottom-0 w-0.5" style={{ backgroundColor: "#E2DACF" }} />
+            <div className="space-y-8">
               {timeline.map((item, i) => (
                 <motion.div
-                  key={i}
-                  initial={{ opacity: 0, x: -30 }}
+                  key={item.year}
+                  initial={{ opacity: 0, x: -20 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: i * 0.1 }}
+                  transition={{ duration: 0.45, delay: i * 0.08 }}
                   className="relative flex gap-8 pl-16"
                 >
                   <div
-                    className="absolute left-3.5 top-1 w-5 h-5 rounded-full border-2 border-white"
-                    style={{ backgroundColor: "#6B3E2E" }}
+                    className="absolute left-3.5 top-2 w-5 h-5 rounded-full border-2 border-white shadow-sm"
+                    style={{ backgroundColor: "#E36613" }}
                   />
                   <div
-                    className="flex-1 p-6 rounded-2xl"
-                    style={{ backgroundColor: "#fff", boxShadow: "0 2px 16px rgba(107,62,46,0.07)", border: "1px solid rgba(212,163,115,0.2)" }}
+                    className="flex-1 p-6 rounded-[15px] bg-white"
+                    style={{ border: "1px solid #EAE4DC", boxShadow: "0 4px 16px rgba(0,0,0,0.03)" }}
                   >
-                    <div className="text-xs font-bold tracking-widest uppercase mb-1" style={{ color: "#D4A373" }}>
+                    <div className="text-xs font-extrabold tracking-widest uppercase mb-1" style={{ color: "#E36613" }}>
                       {item.year}
                     </div>
-                    <h3 className="font-bold text-lg mb-2" style={{ color: "#2C1A0E" }}>{item.title}</h3>
-                    <p className="text-sm leading-relaxed" style={{ color: "#6B5040" }}>{item.desc}</p>
+                    <h3
+                      className="font-bold text-lg mb-2"
+                      style={{ color: "#111111", fontFamily: "'Libre Baskerville', Georgia, serif" }}
+                    >
+                      {item.title}
+                    </h3>
+                    <p className="text-sm leading-relaxed m-0" style={{ color: "#555555" }}>{item.desc}</p>
                   </div>
                 </motion.div>
               ))}
@@ -180,61 +192,59 @@ const About = () => {
         </div>
       </section>
 
-      {/* ── Values ── */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: "#F5E9DC" }}>
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-14"
-          >
+      {/* ── Values (#FFFFFF) ── */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-white">
+        <div className="max-w-[1400px] mx-auto">
+          <div className="text-center mb-12">
             <h2
-              className="font-black leading-tight"
-              style={{ fontSize: "clamp(2rem, 4vw, 3rem)", color: "#2C1A0E", fontFamily: "'Playfair Display', serif" }}
+              className="font-bold leading-tight"
+              style={{
+                fontSize: "clamp(1.75rem, 3.2vw, 2.5rem)",
+                color: "#111111",
+                fontFamily: "'Libre Baskerville', Georgia, serif",
+              }}
             >
               Our Promise
             </h2>
-          </motion.div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {values.map((v, i) => (
               <motion.div
                 key={v.title}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                whileHover={{ y: -4 }}
-                className="p-6 rounded-2xl text-center"
-                style={{ backgroundColor: "#fff", boxShadow: "0 4px 20px rgba(107,62,46,0.08)", border: "1px solid rgba(212,163,115,0.2)" }}
+                transition={{ delay: i * 0.08 }}
+                className="p-6 rounded-[18px] text-center transition-all duration-300 hover:-translate-y-1.5"
+                style={{ backgroundColor: "#FAF6F0", border: "1px solid #EAE4DC" }}
               >
                 <div
-                  className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4"
-                  style={{ backgroundColor: "#F5E9DC", color: "#6B3E2E" }}
+                  className="w-14 h-14 rounded-full bg-white flex items-center justify-center mx-auto mb-4 shadow-sm"
+                  style={{ color: "#E36613" }}
                 >
                   {v.icon}
                 </div>
-                <h3 className="font-bold mb-2" style={{ color: "#2C1A0E" }}>{v.title}</h3>
-                <p className="text-sm leading-relaxed" style={{ color: "#6B5040" }}>{v.desc}</p>
+                <h3
+                  className="font-bold text-base mb-2"
+                  style={{ color: "#111111", fontFamily: "'Libre Baskerville', Georgia, serif" }}
+                >
+                  {v.title}
+                </h3>
+                <p className="text-sm leading-relaxed m-0" style={{ color: "#555555" }}>{v.desc}</p>
               </motion.div>
             ))}
           </div>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.5 }}
-            className="text-center mt-12"
-          >
+          <div className="text-center mt-12">
             <Link
               to="/products"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl font-bold transition-all duration-200 hover:scale-105"
-              style={{ backgroundColor: "#6B3E2E", color: "#F5E9DC" }}
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full font-bold text-sm text-white transition-all duration-200 hover:opacity-90"
+              style={{ backgroundColor: "#E36613" }}
             >
-              Shop Our Products <HiArrowRight className="w-5 h-5" />
+              Shop Our Products <HiArrowRight className="w-4 h-4" />
             </Link>
-          </motion.div>
+          </div>
         </div>
       </section>
     </main>

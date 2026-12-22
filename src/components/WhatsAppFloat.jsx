@@ -1,10 +1,9 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { FaWhatsapp } from "react-icons/fa";
-import { HiChat } from "react-icons/hi";
 
 const WHATSAPP = "919840929841";
-const DEFAULT_MSG = "Hi Sivakami! I'd like to know more about your homemade spice podis. 😊";
+const DEFAULT_MSG = "Hi Sivakami! I'd like to know more about your homemade spice podis and health mixes.";
 
 const WhatsAppFloat = () => {
   const [hovered, setHovered] = useState(false);
@@ -18,7 +17,7 @@ const WhatsAppFloat = () => {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex items-end gap-3">
+    <div className="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-40 flex items-end gap-3">
       <AnimatePresence>
         {hovered && (
           <motion.div

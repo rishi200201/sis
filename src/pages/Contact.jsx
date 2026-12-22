@@ -1,30 +1,37 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { FaWhatsapp } from "react-icons/fa";
-import { HiPhone, HiLocationMarker, HiClock, HiChatAlt2 } from "react-icons/hi";
+import { HiPhone, HiLocationMarker, HiClock } from "react-icons/hi";
 
 const WHATSAPP = "919840929841";
 const PHONE = "+91 98409 29841";
 const ADDRESS = "No 190, 164th Street, 6th Block, Muthamizh Nagar, Kodungaiyur, Chennai – 600118";
 
-const PROJECT_TYPES = [
-  "Multi-Seed Health Podi",
-  "Classic Gun Powder",
-  "Paruppu Podi",
-  "Kulumbu Millagai Thool (250g)",
-  "Kulumbu Millagai Thool (500g)",
-  "Kulumbu Millagai Thool (1kg)",
-  "Honey Thinai Laddu",
-  "Pasi Paruppu Laddu",
-  "Mixed Combo",
-  "Other / Custom",
+const PRODUCT_OPTIONS = [
+  "Multi-Seed Health Podi (100g) — ₹150",
+  "Classic Gun Powder (100g) — ₹85",
+  "Paruppu Podi (100g) — ₹90",
+  "Kulumbu Millagai Thool (100g / 250g / 500g / 1kg)",
+  "Pure Chilli Powder (100g) — ₹80",
+  "Kashmiri Chilli Powder (100g) — ₹85",
+  "Kurma Masala (100g) — ₹80",
+  "Karuppu Kavuni Sathu Maavu (250g / 500g)",
+  "Choco Nuts Instant Health Mix (250g)",
+  "Adai Dosa Pre-mix (500g) — ₹180",
+  "Butter Milk Masala (50g) — ₹35",
+  "The Traditional Trio Combo (₹299)",
+  "The Nutrition Duo Combo (₹550)",
+  "Signature Masala Collection Combo (₹300)",
+  "Wholesome Family Combo (₹650)",
+  "Custom-Made Homemade Ladoos (On Order)",
+  "Other / Custom Order",
 ];
 
 function buildMsg({ name, email, product, qty, message }) {
   return encodeURIComponent(
-    `Hi Sivakami! 👋\n\n` +
-    `*Name:* ${name}\n*Email:* ${email}\n*Product Interest:* ${product}\n*Quantity:* ${qty}\n` +
-    `*Message:*\n${message}\n\nLooking forward to hearing from you!`
+    `Hi Sivakami!\n\n` +
+      `*Name:* ${name}\n*Email:* ${email}\n*Product Interest:* ${product}\n*Quantity:* ${qty}\n` +
+      `*Message:*\n${message}\n\nLooking forward to hearing from you!`
   );
 }
 
@@ -57,71 +64,61 @@ const Contact = () => {
     setForm({ name: "", email: "", product: "", qty: "1", message: "" });
   };
 
-  const inputBase = "w-full rounded-xl px-4 py-3 text-sm font-medium transition-all focus:outline-none focus:ring-2";
-  const inputStyle = { backgroundColor: "#F5E9DC", border: "1.5px solid rgba(107,62,46,0.2)", color: "#2C1A0E" };
-
-  const Err = ({ k }) =>
-    errors[k] ? (
-      <p className="text-red-600 text-xs mt-1.5 flex items-center gap-1">
-        <span>⚠</span> {errors[k]}
-      </p>
-    ) : null;
+  const inputBase = "w-full rounded-xl px-4 py-3 text-sm font-semibold transition-all focus:outline-none";
+  const inputStyle = { backgroundColor: "#FAF6F0", border: "1px solid #EAE4DC", color: "#111111" };
 
   return (
-    <main className="pt-16" style={{ backgroundColor: "#F5E9DC" }}>
-
-      {/* ── Hero ── */}
+    <main className="bg-white">
+      {/* ── Editorial Hero (#FAF6F0) ── */}
       <section
-        className="relative py-24 px-4 sm:px-6 lg:px-8 overflow-hidden"
-        style={{ background: "linear-gradient(135deg, #6B3E2E 0%, #4A2518 100%)" }}
+        className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 text-center"
+        style={{ backgroundColor: "#FAF6F0", borderBottom: "1px solid #EAE4DC" }}
       >
-        <div
-          className="absolute inset-0 opacity-5 pointer-events-none"
-          style={{
-            backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.5) 1px, transparent 1px)",
-            backgroundSize: "30px 30px",
-          }}
-        />
-        <div className="max-w-4xl mx-auto text-center relative z-10">
+        <div className="max-w-3xl mx-auto">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
+            transition={{ duration: 0.5 }}
           >
-            <div className="w-20 h-20 rounded-3xl flex items-center justify-center mx-auto mb-6" style={{ backgroundColor: "rgba(212,163,115,0.2)", border: "1px solid rgba(212,163,115,0.3)" }}>
-              <HiChatAlt2 className="w-10 h-10" style={{ color: "#D4A373" }} />
-            </div>
+            <span
+              className="inline-block px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-3"
+              style={{ backgroundColor: "#F9F1DF", color: "#E36613", border: "1px solid #EADBC0" }}
+            >
+              Direct Support &amp; Orders
+            </span>
             <h1
-              className="font-black text-white mb-4 leading-tight"
-              style={{ fontSize: "clamp(2.5rem, 6vw, 4rem)", fontFamily: "'Playfair Display', serif" }}
+              className="font-bold mb-3 leading-tight"
+              style={{
+                fontSize: "clamp(2rem, 4.5vw, 3.1rem)",
+                color: "#111111",
+                fontFamily: "'Libre Baskerville', Georgia, serif",
+              }}
             >
               Get in Touch
             </h1>
-            <p className="text-lg max-w-xl mx-auto" style={{ color: "rgba(255,255,255,0.7)" }}>
-              Ready to order or have a question? We're just a WhatsApp message away — we reply within minutes!
+            <p className="text-base max-w-xl mx-auto m-0" style={{ color: "#444444" }}>
+              Ready to order or have a question? We&apos;re just a WhatsApp message away — we reply within minutes!
             </p>
           </motion.div>
         </div>
       </section>
 
       {/* ── Contact Grid ── */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-[380px_1fr] gap-10">
-
+      <section className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 bg-white">
+        <div className="max-w-[1400px] mx-auto">
+          <div className="grid lg:grid-cols-[380px_1fr] gap-8 lg:gap-10">
             {/* Info sidebar */}
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
-              className="flex flex-col gap-5"
-            >
-              {/* Contact details card */}
+            <div className="flex flex-col gap-5">
               <div
-                className="p-7 rounded-2xl"
-                style={{ backgroundColor: "#fff", boxShadow: "0 4px 24px rgba(107,62,46,0.08)", border: "1px solid rgba(212,163,115,0.2)" }}
+                className="p-7 rounded-[18px]"
+                style={{ backgroundColor: "#FAF6F0", border: "1px solid #EAE4DC" }}
               >
-                <h2 className="font-bold text-lg mb-6" style={{ color: "#2C1A0E" }}>Contact Details</h2>
+                <h2
+                  className="font-bold text-lg mb-6"
+                  style={{ color: "#111111", fontFamily: "'Libre Baskerville', Georgia, serif" }}
+                >
+                  Contact Details
+                </h2>
                 <div className="space-y-5">
                   {[
                     { icon: <HiLocationMarker className="w-5 h-5" />, label: "Address", value: ADDRESS, href: null },
@@ -130,17 +127,21 @@ const Contact = () => {
                   ].map(({ icon, label, value, href }) => (
                     <div key={label} className="flex items-start gap-3">
                       <div
-                        className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
-                        style={{ backgroundColor: "#F5E9DC", color: "#6B3E2E" }}
+                        className="w-9 h-9 rounded-full bg-white flex items-center justify-center flex-shrink-0 shadow-sm"
+                        style={{ color: "#E36613" }}
                       >
                         {icon}
                       </div>
                       <div>
-                        <div className="text-xs font-bold uppercase tracking-wide mb-0.5" style={{ color: "#D4A373" }}>{label}</div>
+                        <div className="text-[11px] font-extrabold uppercase tracking-wider mb-0.5" style={{ color: "#E36613" }}>
+                          {label}
+                        </div>
                         {href ? (
-                          <a href={href} className="text-sm font-medium hover:underline" style={{ color: "#2C1A0E" }}>{value}</a>
+                          <a href={href} className="text-sm font-semibold hover:underline" style={{ color: "#111111" }}>
+                            {value}
+                          </a>
                         ) : (
-                          <div className="text-sm font-medium" style={{ color: "#2C1A0E" }}>{value}</div>
+                          <div className="text-sm font-semibold" style={{ color: "#111111" }}>{value}</div>
                         )}
                       </div>
                     </div>
@@ -153,18 +154,18 @@ const Contact = () => {
                 href={`https://wa.me/${WHATSAPP}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 p-5 rounded-2xl transition-all duration-200 hover:scale-[1.02]"
-                style={{ backgroundColor: "#25D366", boxShadow: "0 4px 20px rgba(37,211,102,0.3)" }}
+                className="flex items-center gap-3 p-5 rounded-[18px] transition-all duration-200 hover:scale-[1.02]"
+                style={{ backgroundColor: "#25D366", boxShadow: "0 8px 24px rgba(37,211,102,0.28)" }}
               >
                 <FaWhatsapp className="w-8 h-8 text-white flex-shrink-0" />
                 <div>
                   <div className="text-white font-bold text-base">Order on WhatsApp</div>
-                  <div className="text-white/80 text-xs">We reply within minutes</div>
+                  <div className="text-white/85 text-xs">We reply within minutes</div>
                 </div>
               </a>
 
               {/* Map */}
-              <div className="rounded-2xl overflow-hidden" style={{ height: "220px", border: "1px solid rgba(212,163,115,0.3)" }}>
+              <div className="rounded-[18px] overflow-hidden" style={{ height: "220px", border: "1px solid #EAE4DC" }}>
                 <iframe
                   title="Sivakami's Iyarkai Suvai Location"
                   src="https://maps.google.com/maps?q=Muthamizh+Nagar+Kodungaiyur+Chennai+600118&output=embed&z=15"
@@ -176,127 +177,124 @@ const Contact = () => {
                   referrerPolicy="no-referrer-when-downgrade"
                 />
               </div>
-            </motion.div>
+            </div>
 
             {/* Contact Form */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
+            <div
+              className="p-7 sm:p-9 rounded-[18px] bg-white"
+              style={{ border: "1px solid #EAE4DC", boxShadow: "0 8px 30px rgba(0,0,0,0.04)" }}
             >
-              <div
-                className="p-8 rounded-2xl"
-                style={{ backgroundColor: "#fff", boxShadow: "0 4px 24px rgba(107,62,46,0.08)", border: "1px solid rgba(212,163,115,0.2)" }}
+              <h2
+                className="font-bold text-xl mb-2"
+                style={{ color: "#111111", fontFamily: "'Libre Baskerville', Georgia, serif" }}
               >
-                <h2 className="font-bold text-xl mb-2" style={{ color: "#2C1A0E" }}>Send us a Message</h2>
-                <p className="text-sm mb-8" style={{ color: "#6B5040" }}>
-                  Fill out the form and we'll open WhatsApp with your details pre-filled — simple and fast!
-                </p>
+                Send us a Message
+              </h2>
+              <p className="text-sm mb-7" style={{ color: "#666666" }}>
+                Fill out the form and we&apos;ll open WhatsApp with your order details pre-filled — simple and fast!
+              </p>
 
-                {sent && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="mb-6 p-4 rounded-xl text-sm font-semibold"
-                    style={{ backgroundColor: "#F0FFF4", border: "1px solid #86efac", color: "#166534" }}
-                  >
-                    ✅ WhatsApp opened! We'll respond shortly.
-                  </motion.div>
-                )}
+              {sent && (
+                <div
+                  className="mb-6 p-4 rounded-xl text-sm font-semibold"
+                  style={{ backgroundColor: "#F0FFF4", border: "1px solid #86efac", color: "#166534" }}
+                >
+                  WhatsApp opened! We&apos;ll respond shortly.
+                </div>
+              )}
 
-                <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-                  <div className="grid sm:grid-cols-2 gap-5">
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wide mb-2" style={{ color: "#6B5040" }}>
-                        Full Name *
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="Your name"
-                        value={form.name}
-                        onChange={(e) => handleChange("name", e.target.value)}
-                        className={inputBase}
-                        style={{ ...inputStyle, borderColor: errors.name ? "#ef4444" : "rgba(107,62,46,0.2)" }}
-                      />
-                      <Err k="name" />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wide mb-2" style={{ color: "#6B5040" }}>
-                        Email Address *
-                      </label>
-                      <input
-                        type="email"
-                        placeholder="your@email.com"
-                        value={form.email}
-                        onChange={(e) => handleChange("email", e.target.value)}
-                        className={inputBase}
-                        style={{ ...inputStyle, borderColor: errors.email ? "#ef4444" : "rgba(107,62,46,0.2)" }}
-                      />
-                      <Err k="email" />
-                    </div>
-                  </div>
-
-                  <div className="grid sm:grid-cols-2 gap-5">
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wide mb-2" style={{ color: "#6B5040" }}>
-                        Product Interest *
-                      </label>
-                      <select
-                        value={form.product}
-                        onChange={(e) => handleChange("product", e.target.value)}
-                        className={inputBase}
-                        style={{ ...inputStyle, borderColor: errors.product ? "#ef4444" : "rgba(107,62,46,0.2)" }}
-                      >
-                        <option value="">Select a product</option>
-                        {PROJECT_TYPES.map((p) => (
-                          <option key={p} value={p}>{p}</option>
-                        ))}
-                      </select>
-                      <Err k="product" />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wide mb-2" style={{ color: "#6B5040" }}>
-                        Quantity (jars)
-                      </label>
-                      <input
-                        type="number"
-                        min="1"
-                        max="50"
-                        placeholder="1"
-                        value={form.qty}
-                        onChange={(e) => handleChange("qty", e.target.value)}
-                        className={inputBase}
-                        style={inputStyle}
-                      />
-                    </div>
-                  </div>
-
+              <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+                <div className="grid sm:grid-cols-2 gap-5">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wide mb-2" style={{ color: "#6B5040" }}>
-                      Message *
+                    <label className="block text-xs font-extrabold uppercase tracking-wider mb-2" style={{ color: "#444444" }}>
+                      Full Name *
                     </label>
-                    <textarea
-                      rows={5}
-                      placeholder="Tell us about your order, delivery address, or any questions..."
-                      value={form.message}
-                      onChange={(e) => handleChange("message", e.target.value)}
-                      className={inputBase + " resize-none"}
-                      style={{ ...inputStyle, borderColor: errors.message ? "#ef4444" : "rgba(107,62,46,0.2)" }}
+                    <input
+                      type="text"
+                      placeholder="Your name"
+                      value={form.name}
+                      onChange={(e) => handleChange("name", e.target.value)}
+                      className={inputBase}
+                      style={{ ...inputStyle, borderColor: errors.name ? "#D0473E" : "#EAE4DC" }}
                     />
-                    <Err k="message" />
+                    {errors.name && <p className="text-xs mt-1.5" style={{ color: "#D0473E" }}>{errors.name}</p>}
                   </div>
+                  <div>
+                    <label className="block text-xs font-extrabold uppercase tracking-wider mb-2" style={{ color: "#444444" }}>
+                      Email Address *
+                    </label>
+                    <input
+                      type="email"
+                      placeholder="your@email.com"
+                      value={form.email}
+                      onChange={(e) => handleChange("email", e.target.value)}
+                      className={inputBase}
+                      style={{ ...inputStyle, borderColor: errors.email ? "#D0473E" : "#EAE4DC" }}
+                    />
+                    {errors.email && <p className="text-xs mt-1.5" style={{ color: "#D0473E" }}>{errors.email}</p>}
+                  </div>
+                </div>
 
-                  <button
-                    type="submit"
-                    className="w-full flex items-center justify-center gap-2 py-4 rounded-xl font-bold transition-all duration-200 hover:scale-[1.02] hover:shadow-lg"
-                    style={{ backgroundColor: "#25D366", color: "#fff" }}
-                  >
-                    <FaWhatsapp className="w-5 h-5" />
-                    Send via WhatsApp
-                  </button>
-                </form>
-              </div>
-            </motion.div>
+                <div className="grid sm:grid-cols-2 gap-5">
+                  <div>
+                    <label className="block text-xs font-extrabold uppercase tracking-wider mb-2" style={{ color: "#444444" }}>
+                      Product / Combo Interest *
+                    </label>
+                    <select
+                      value={form.product}
+                      onChange={(e) => handleChange("product", e.target.value)}
+                      className={inputBase}
+                      style={{ ...inputStyle, borderColor: errors.product ? "#D0473E" : "#EAE4DC" }}
+                    >
+                      <option value="">Select a product or combo</option>
+                      {PRODUCT_OPTIONS.map((p) => (
+                        <option key={p} value={p}>{p}</option>
+                      ))}
+                    </select>
+                    {errors.product && <p className="text-xs mt-1.5" style={{ color: "#D0473E" }}>{errors.product}</p>}
+                  </div>
+                  <div>
+                    <label className="block text-xs font-extrabold uppercase tracking-wider mb-2" style={{ color: "#444444" }}>
+                      Quantity (packs)
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="50"
+                      placeholder="1"
+                      value={form.qty}
+                      onChange={(e) => handleChange("qty", e.target.value)}
+                      className={inputBase}
+                      style={inputStyle}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-extrabold uppercase tracking-wider mb-2" style={{ color: "#444444" }}>
+                    Message *
+                  </label>
+                  <textarea
+                    rows={5}
+                    placeholder="Tell us about your order, delivery address, or any questions..."
+                    value={form.message}
+                    onChange={(e) => handleChange("message", e.target.value)}
+                    className={inputBase + " resize-none"}
+                    style={{ ...inputStyle, borderColor: errors.message ? "#D0473E" : "#EAE4DC" }}
+                  />
+                  {errors.message && <p className="text-xs mt-1.5" style={{ color: "#D0473E" }}>{errors.message}</p>}
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full flex items-center justify-center gap-2 py-4 rounded-full font-bold text-sm text-white transition-all duration-200 hover:opacity-90 cursor-pointer"
+                  style={{ backgroundColor: "#E36613" }}
+                >
+                  <FaWhatsapp className="w-5 h-5" />
+                  Send via WhatsApp
+                </button>
+              </form>
+            </div>
           </div>
         </div>
       </section>
