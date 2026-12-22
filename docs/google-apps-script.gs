@@ -19,10 +19,30 @@ function doPost(e) {
   }
 
   const data = JSON.parse(e.postData.contents || "{}");
+  const phone = String(data.phone || "").trim();
+  const lastRow = sheet.getLastRow();
+
+  if (phone && lastRow > 1) {
+    const phones = sheet.getRange(2, 3, lastRow - 1, 1).getValues();
+    for (let i = 0; i < phones.length; i++) {
+      if (String(phones[i][0]).trim() === phone) {
+        const rowNum = i + 2;
+        sheet.getRange(rowNum, 2).setValue(data.name || "");
+        sheet.getRange(rowNum, 4).setValue(data.address || "");
+        sheet.getRange(rowNum, 5).setValue(data.interest || "");
+        sheet.getRange(rowNum, 6).setValue(data.prizeLabel || "");
+        sheet.getRange(rowNum, 7).setValue(data.couponCode || "");
+        return ContentService.createTextOutput(
+          JSON.stringify({ status: "updated" })
+        ).setMimeType(ContentService.MimeType.JSON);
+      }
+    }
+  }
+
   sheet.appendRow([
     data.createdAt || new Date().toLocaleString("en-IN"),
     data.name || "",
-    data.phone || "",
+    phone,
     data.address || "",
     data.interest || "",
     data.prizeLabel || "",

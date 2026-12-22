@@ -41,7 +41,7 @@ export function saveSheetWebhookUrl(url) {
 }
 
 export async function saveLeadRecord(lead) {
-  const existing = getSavedLeads();
+  const existing = getSavedLeads().filter((item) => item.phoneDigits !== lead.phoneDigits);
   const updated = [lead, ...existing];
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));

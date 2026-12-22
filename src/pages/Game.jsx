@@ -38,10 +38,26 @@ function doPost(e) {
     sheet.appendRow(["Date & Time", "Customer Name", "Phone Number", "Delivery Address", "Product Interest", "Discount Won", "Coupon Code"]);
   }
   const data = JSON.parse(e.postData.contents || "{}");
+  const phone = String(data.phone || "").trim();
+  const lastRow = sheet.getLastRow();
+  if (phone && lastRow > 1) {
+    const phones = sheet.getRange(2, 3, lastRow - 1, 1).getValues();
+    for (let i = 0; i < phones.length; i++) {
+      if (String(phones[i][0]).trim() === phone) {
+        const rowNum = i + 2;
+        sheet.getRange(rowNum, 2).setValue(data.name || "");
+        sheet.getRange(rowNum, 4).setValue(data.address || "");
+        sheet.getRange(rowNum, 5).setValue(data.interest || "");
+        sheet.getRange(rowNum, 6).setValue(data.prizeLabel || "");
+        sheet.getRange(rowNum, 7).setValue(data.couponCode || "");
+        return ContentService.createTextOutput(JSON.stringify({ status: "updated" })).setMimeType(ContentService.MimeType.JSON);
+      }
+    }
+  }
   sheet.appendRow([
     data.createdAt || new Date().toLocaleString("en-IN"),
     data.name || "",
-    data.phone || "",
+    phone,
     data.address || "",
     data.interest || "",
     data.prizeLabel || "",
@@ -164,16 +180,32 @@ const Game = () => {
     return Object.keys(e).length === 0;
   };
 
-  const handleFormSubmit = (e) => {
+  const handleFormSubmit = async (e) => {
     e.preventDefault();
     if (!validateForm()) return;
 
     const existing = findLeadByPhone(form.phone);
-    if (existing) {
+    if (existing && existing.couponCode && existing.couponCode !== "-") {
       setWonRecord(existing);
       setStep("result");
       return;
     }
+
+    // Sync customer details immediately to Google Sheet as soon as Step 1 is submitted
+    const phoneDigits = form.phone.replace(/\D/g, "").slice(-10);
+    const initialRecord = {
+      id: existing?.id || `${Date.now()}`,
+      createdAt: existing?.createdAt || new Date().toLocaleString("en-IN"),
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      phoneDigits,
+      address: form.address.trim(),
+      interest: form.interest,
+      prizeLabel: "Pending Spin",
+      couponCode: "-",
+    };
+    saveLeadRecord(initialRecord).then((updated) => setLeads(updated));
+
     setStep("wheel");
   };
 
