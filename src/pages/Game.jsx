@@ -46,12 +46,12 @@ const INTEREST_OPTIONS = [
 ];
 
 const WHEEL_SLICES = [
-  { label: "5% OFF", codePrefix: "SIS5", bg: "#E36613", text: "#FFFFFF", weight: 28 },
-  { label: "10% OFF", codePrefix: "SIS10", bg: "#FAF6F0", text: "#111111", weight: 24 },
-  { label: "₹30 OFF", codePrefix: "SIS30", bg: "#111111", text: "#FFFFFF", weight: 20 },
-  { label: "15% OFF", codePrefix: "SIS15", bg: "#F9F1DF", text: "#111111", weight: 10 },
-  { label: "Free Delivery", codePrefix: "SISFREE", bg: "#D0473E", text: "#FFFFFF", weight: 12 },
-  { label: "₹50 OFF Combo", codePrefix: "SIS50", bg: "#FAF6F0", text: "#111111", weight: 6 },
+  { label: "5% OFF", codePrefix: "SIS5", bg: "#E36613", text: "#FFFFFF", weight: 22, isWin: true },
+  { label: "10% OFF", codePrefix: "SIS10", bg: "#111111", text: "#FFFFFF", weight: 12, isWin: true },
+  { label: "Better Luck Next Time", lines: ["Better Luck", "Next Time"], codePrefix: null, bg: "#FAF6F0", text: "#111111", weight: 18, isWin: false },
+  { label: "5% OFF", codePrefix: "SIS5", bg: "#D0473E", text: "#FFFFFF", weight: 18, isWin: true },
+  { label: "10% OFF", codePrefix: "SIS10", bg: "#F9F1DF", text: "#111111", weight: 12, isWin: true },
+  { label: "Better Luck Next Time", lines: ["Better Luck", "Next Time"], codePrefix: null, bg: "#FAF6F0", text: "#111111", weight: 18, isWin: false },
 ];
 
 function polarToCartesian(cx, cy, r, angleDegFromTop) {
@@ -224,7 +224,9 @@ const Game = () => {
     setRotation(nextRotation);
 
     setTimeout(async () => {
-      const couponCode = generateCouponCode(chosenSlice.codePrefix);
+      const couponCode = chosenSlice.isWin
+        ? generateCouponCode(chosenSlice.codePrefix)
+        : "NO-COUPON";
       const record = {
         ...validatedLead,
         prizeLabel: chosenSlice.label,
@@ -245,17 +247,27 @@ const Game = () => {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const hasWonCoupon =
+    Boolean(wonRecord?.couponCode) &&
+    wonRecord.couponCode !== "-" &&
+    wonRecord.couponCode !== "NO-COUPON";
+
   const handleClaimWhatsApp = () => {
     if (!wonRecord) return;
-    const msg =
-      `Hi Sivakami's Iyarkai Suvai! I played Spin & Win and unlocked a discount.\n\n` +
-      `*Name:* ${wonRecord.name}\n` +
-      `*Phone:* ${wonRecord.phone}\n` +
-      `*Address:* ${wonRecord.address}\n` +
-      `*Interested In:* ${wonRecord.interest}\n` +
-      `*Discount Won:* ${wonRecord.prizeLabel}\n` +
-      `*Coupon Code:* ${wonRecord.couponCode}\n\n` +
-      `Please help me place my order with this discount.`;
+    const msg = hasWonCoupon
+      ? `Hi Sivakami's Iyarkai Suvai! I played Spin & Win and unlocked a discount.\n\n` +
+        `*Name:* ${wonRecord.name}\n` +
+        `*Phone:* ${wonRecord.phone}\n` +
+        `*Address:* ${wonRecord.address}\n` +
+        `*Interested In:* ${wonRecord.interest}\n` +
+        `*Discount Won:* ${wonRecord.prizeLabel}\n` +
+        `*Coupon Code:* ${wonRecord.couponCode}\n\n` +
+        `Please help me place my order with this discount.`
+      : `Hi Sivakami's Iyarkai Suvai! I'd like to place an order.\n\n` +
+        `*Name:* ${wonRecord.name}\n` +
+        `*Phone:* ${wonRecord.phone}\n` +
+        `*Address:* ${wonRecord.address}\n` +
+        `*Interested In:* ${wonRecord.interest}`;
     window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
   };
 
@@ -597,42 +609,52 @@ const Game = () => {
                       {duplicateNotice}
                     </div>
                   )}
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-3 text-white" style={{ backgroundColor: "#E36613" }}>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-3 text-white" style={{ backgroundColor: hasWonCoupon ? "#E36613" : "#111111" }}>
                     <HiCheckCircle className="w-4 h-4" />
-                    Discount Unlocked
+                    {hasWonCoupon ? "Discount Unlocked" : "Spin Completed"}
                   </div>
                   <h2
                     className="font-bold text-2xl sm:text-3xl mb-2"
                     style={{ color: "#111111", fontFamily: "'Libre Baskerville', Georgia, serif" }}
                   >
-                    You Won {wonRecord.prizeLabel}!
+                    {hasWonCoupon ? `You Won ${wonRecord.prizeLabel}!` : "Better Luck Next Time!"}
                   </h2>
                   <p className="text-sm mb-5" style={{ color: "#555555" }}>
-                    Congratulations, <strong>{wonRecord.name}</strong>. Use your coupon code below when ordering on WhatsApp.
+                    {hasWonCoupon ? (
+                      <>
+                        Congratulations, <strong>{wonRecord.name}</strong>. Use your coupon code below when ordering on WhatsApp.
+                      </>
+                    ) : (
+                      <>
+                        Thank you for participating, <strong>{wonRecord.name}</strong>. Explore our fresh homemade podis, health mixes, and value combos.
+                      </>
+                    )}
                   </p>
 
-                  <div
-                    className="flex items-center justify-between gap-3 p-4 rounded-2xl mb-5"
-                    style={{ backgroundColor: "#FAF6F0", border: "1.5px dashed #E36613" }}
-                  >
-                    <div>
-                      <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "#666666" }}>
-                        Your Coupon Code
-                      </div>
-                      <div className="text-xl font-extrabold tracking-wide" style={{ color: "#111111" }}>
-                        {wonRecord.couponCode}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleCopyCoupon}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-white border transition-colors hover:bg-[#111111] hover:text-white cursor-pointer"
-                      style={{ borderColor: "#EAE4DC", color: "#111111" }}
+                  {hasWonCoupon && (
+                    <div
+                      className="flex items-center justify-between gap-3 p-4 rounded-2xl mb-5"
+                      style={{ backgroundColor: "#FAF6F0", border: "1.5px dashed #E36613" }}
                     >
-                      <HiClipboardCopy className="w-4 h-4" />
-                      {copied ? "Copied" : "Copy"}
-                    </button>
-                  </div>
+                      <div>
+                        <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "#666666" }}>
+                          Your Coupon Code
+                        </div>
+                        <div className="text-xl font-extrabold tracking-wide" style={{ color: "#111111" }}>
+                          {wonRecord.couponCode}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleCopyCoupon}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-white border transition-colors hover:bg-[#111111] hover:text-white cursor-pointer"
+                        style={{ borderColor: "#EAE4DC", color: "#111111" }}
+                      >
+                        <HiClipboardCopy className="w-4 h-4" />
+                        {copied ? "Copied" : "Copy"}
+                      </button>
+                    </div>
+                  )}
 
                   <div className="space-y-2.5">
                     <button
@@ -642,7 +664,7 @@ const Game = () => {
                       style={{ backgroundColor: "#25D366" }}
                     >
                       <FaWhatsapp className="w-5 h-5" />
-                      Claim &amp; Order on WhatsApp
+                      {hasWonCoupon ? "Claim & Order on WhatsApp" : "Order on WhatsApp"}
                     </button>
                     <Link
                       to="/products"
@@ -687,21 +709,28 @@ const Game = () => {
                         : "none",
                     }}
                   >
-                    {sliceData.map((s) => (
-                      <g key={s.label}>
+                    {sliceData.map((s, idx) => (
+                      <g key={idx}>
                         <path d={s.path} fill={s.bg} stroke="#EAE4DC" strokeWidth="1.5" />
                         <text
                           x={s.labelPos.x}
                           y={s.labelPos.y}
                           fill={s.text}
-                          fontSize="13.5"
+                          fontSize={s.lines ? "11" : "15"}
                           fontWeight="800"
                           fontFamily="Nunito, sans-serif"
                           textAnchor="middle"
                           dominantBaseline="middle"
                           transform={`rotate(${s.midAngle}, ${s.labelPos.x}, ${s.labelPos.y})`}
                         >
-                          {s.label}
+                          {s.lines ? (
+                            <>
+                              <tspan x={s.labelPos.x} dy="-0.55em">{s.lines[0]}</tspan>
+                              <tspan x={s.labelPos.x} dy="1.2em">{s.lines[1]}</tspan>
+                            </>
+                          ) : (
+                            s.label
+                          )}
                         </text>
                       </g>
                     ))}
